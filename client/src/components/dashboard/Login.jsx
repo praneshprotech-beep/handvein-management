@@ -43,7 +43,7 @@ export default function Login() {
         </div>
         <Button className="reference-submit-button" variant="primary" type="submit">Login</Button>
         <Button className="reference-google-button" variant="secondary" type="button" onClick={() => setMessage('Google sign-in is not connected in this demo.')}>
-          Continue with Google
+          Login with Google
         </Button>
         {message && <p className="reference-form-message" role="status">{message}</p>}
       </form>

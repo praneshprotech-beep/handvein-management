@@ -5,20 +5,19 @@ export default function UserInput() {
 
   return (
     <section className="reference-user-input">
-      <span className="reference-eyebrow">PERSONALIZE</span>
-      <h2>Name preview</h2>
-      <label htmlFor="user-name">Your name</label>
+      <h2>User Input</h2>
+      <label htmlFor="user-name">Please Enter Value</label>
       <input
         id="user-name"
         className="w-full rounded-md border px-3 py-2 text-sm"
         type="text"
         value={name}
         onChange={(event) => setName(event.target.value)}
-        placeholder="Type your name"
+        placeholder="Please Enter Value"
         autoComplete="given-name"
       />
       <p className="reference-welcome" aria-live="polite">
-        {name.trim() ? `Welcome, ${name.trim()}!` : 'Your welcome message will appear here.'}
+        {name.trim() ? `Welcome, ${name.trim()}!` : 'Welcome'}
       </p>
     </section>
   )
