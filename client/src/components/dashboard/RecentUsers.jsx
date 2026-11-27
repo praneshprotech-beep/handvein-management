@@ -1,12 +1,12 @@
 import { ArrowUpRight, MoreHorizontal, UserRoundPlus } from 'lucide-react'
 import { Card } from '../ui/Card'
 
-export default function RecentUsers({ users }) {
+export default function RecentUsers({ users, onViewAll, onAddUser }) {
   return (
     <Card className="table-card">
       <div className="panel-heading">
         <div><h2>Recent user registrations</h2><p>Latest users added to the system</p></div>
-        <button className="text-link" type="button">View all <ArrowUpRight size={15} /></button>
+        <button className="text-link" type="button" onClick={onViewAll}>View all <ArrowUpRight size={15} /></button>
       </div>
       <div className="table-scroll">
         <table className="users-table">
@@ -26,7 +26,7 @@ export default function RecentUsers({ users }) {
       </div>
       <div className="panel-footer">
         <span>Showing <strong>{users.length}</strong> recent users</span>
-        <button className="footer-link" type="button"><UserRoundPlus size={15} /> Add user</button>
+        <button className="footer-link" type="button" onClick={onAddUser}><UserRoundPlus size={15} /> Add user</button>
       </div>
     </Card>
   )

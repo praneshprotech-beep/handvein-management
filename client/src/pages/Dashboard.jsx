@@ -1,39 +1,29 @@
-import { Card } from '../components/ui/Card'
-import MetricCard from '../components/dashboard/MetricCard'
-import WelcomeSection from '../components/dashboard/WelcomeSection'
+import { useEffect } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
 
-const metrics = [
-  { label: 'Registered users', value: '1,250' },
-  { label: 'Verified today', value: '1,084' },
-  { label: 'Active devices', value: '12' },
-]
+export default function Dashboard() {
+  const { users } = useOutletContext()
 
-const sections = {
-  Dashboard: {
-    title: 'Dashboard',
-    description: 'A quick overview of your biometric system.',
-  },
-  Users: {
-    title: 'User Management',
-    description: 'Registered users and their hand-vein access status.',
-  },
-  Settings: {
-    title: 'Settings',
-    description: 'Manage your biometric workspace preferences.',
-  },
-}
-
-export default function Dashboard({ activeSection }) {
-  const section = sections[activeSection] ?? sections.Dashboard
+  useEffect(() => {
+    document.title = `Hand Vein Dashboard (${users.length})`
+  }, [users.length])
 
   return (
-    <Card className="reference-overview">
-      <WelcomeSection title={section.title} description={section.description} />
-      <div className="reference-metrics">
-        {metrics.map((metric) => (
-          <MetricCard key={metric.label} label={metric.label} value={metric.value} />
-        ))}
-      </div>
-    </Card>
+    <main className="dashboard-main">
+      <section className="simple-dashboard">
+        <h1>Dashboard</h1>
+        <p>Registered Hand Vein users: {users.length}</p>
+        <p>Register and manage user profiles for your biometric system.</p>
+        <Link className="simple-content-link" to="/register">Register a user</Link>
+        <div className="simple-user-list">
+          <h2>Recent registrations</h2>
+          {users.length ? users.slice(-5).reverse().map((user) => (
+            <p key={user.registrationId}>
+              <strong>{user.fullName}</strong> — {user.registrationId}
+            </p>
+          )) : <p>No Hand Vein users have been registered yet.</p>}
+        </div>
+      </section>
+    </main>
   )
 }

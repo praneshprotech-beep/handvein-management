@@ -1,0 +1,112 @@
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { CheckCircle2, UserRoundPlus } from 'lucide-react'
+import { handVeinSchema } from '../../lib/handVeinSchema'
+import { Button } from '../ui/Button'
+
+function FormField({ id, label, error, children }) {
+  return (
+    <div className="form-field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {error && <span className="field-error" id={`${id}-error`}>{error.message}</span>}
+    </div>
+  )
+}
+
+export default function HandVeinRegistrationForm({ users, onRegister }) {
+  const [successMessage, setSuccessMessage] = useState('')
+  const [formMessage, setFormMessage] = useState('')
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(handVeinSchema), mode: 'onSubmit' })
+
+  function submitRegistration(values) {
+    setSuccessMessage('')
+    setFormMessage('')
+
+    const duplicateId = users.some(
+      (user) => user.registrationId.toLowerCase() === values.registrationId.toLowerCase(),
+    )
+    if (duplicateId) {
+      setError('registrationId', { type: 'manual', message: 'This registration ID is already in use.' })
+      return
+    }
+
+    const duplicateEmail = users.some(
+      (user) => user.email.toLowerCase() === values.email.toLowerCase(),
+    )
+    if (duplicateEmail) {
+      setError('email', { type: 'manual', message: 'This email is already registered.' })
+      return
+    }
+
+    if (!onRegister(values)) {
+      setFormMessage('Registration could not be saved. Please try again.')
+      return
+    }
+
+    reset()
+    setSuccessMessage(`${values.fullName} was registered successfully.`)
+  }
+
+  return (
+    <form className="registration-form" noValidate onSubmit={handleSubmit(submitRegistration)}>
+      <div className="form-section-heading">
+        <span className="form-section-icon"><UserRoundPlus size={18} /></span>
+        <div><h2>User details</h2><p>Fill in the information below.</p></div>
+      </div>
+
+      <div className="form-fields-grid">
+        <FormField id="fullName" label="Full Name" error={errors.fullName}>
+          <input id="fullName" autoComplete="name" placeholder="e.g. Alex Morgan" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'fullName-error' : undefined} {...register('fullName')} />
+        </FormField>
+        <FormField id="registrationId" label="Registration ID" error={errors.registrationId}>
+          <input id="registrationId" placeholder="e.g. HV-10024" aria-invalid={Boolean(errors.registrationId)} aria-describedby={errors.registrationId ? 'registrationId-error' : undefined} {...register('registrationId')} />
+        </FormField>
+        <FormField id="email" label="Email address" error={errors.email}>
+          <input id="email" type="email" autoComplete="email" placeholder="name@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} {...register('email')} />
+        </FormField>
+        <FormField id="phoneNumber" label="Phone number" error={errors.phoneNumber}>
+          <input id="phoneNumber" type="tel" autoComplete="tel" placeholder="+1 555 010 2040" aria-invalid={Boolean(errors.phoneNumber)} aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined} {...register('phoneNumber')} />
+        </FormField>
+        <FormField id="age" label="Age" error={errors.age}>
+          <input id="age" type="number" min="1" max="120" inputMode="numeric" placeholder="e.g. 32" aria-invalid={Boolean(errors.age)} aria-describedby={errors.age ? 'age-error' : undefined} {...register('age', { valueAsNumber: true })} />
+        </FormField>
+        <FormField id="gender" label="Gender" error={errors.gender}>
+          <select id="gender" defaultValue="" aria-invalid={Boolean(errors.gender)} aria-describedby={errors.gender ? 'gender-error' : undefined} {...register('gender')}>
+            <option value="" disabled>Select gender</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Non-binary">Non-binary</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </FormField>
+        <FormField id="handSelection" label="Hand selection" error={errors.handSelection}>
+          <select id="handSelection" defaultValue="" aria-invalid={Boolean(errors.handSelection)} aria-describedby={errors.handSelection ? 'handSelection-error' : undefined} {...register('handSelection')}>
+            <option value="" disabled>Select a hand</option>
+            <option value="Left">Left hand</option>
+            <option value="Right">Right hand</option>
+          </select>
+        </FormField>
+        <FormField id="enrollmentPurpose" label="Enrollment purpose" error={errors.enrollmentPurpose}>
+          <textarea id="enrollmentPurpose" rows="3" placeholder="Describe the access or verification purpose" aria-invalid={Boolean(errors.enrollmentPurpose)} aria-describedby={errors.enrollmentPurpose ? 'enrollmentPurpose-error' : undefined} {...register('enrollmentPurpose')} />
+        </FormField>
+      </div>
+
+      {successMessage && (
+        <p className="form-success" role="status"><CheckCircle2 size={17} />{successMessage}</p>
+      )}
+      {formMessage && <p className="form-alert" role="alert">{formMessage}</p>}
+      <div className="form-actions">
+        <Button type="button" variant="secondary" onClick={() => { reset(); setSuccessMessage(''); setFormMessage('') }}>Clear form</Button>
+        <Button type="submit" variant="primary" disabled={isSubmitting}><UserRoundPlus size={15} /> Register user</Button>
+      </div>
+    </form>
+  )
+}
