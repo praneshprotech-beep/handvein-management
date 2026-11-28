@@ -4,7 +4,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 
 export default function UserManagement() {
-  const { users, onUsersChange, searchQuery, setSearchQuery } = useOutletContext()
+  const { users, onUserDelete, searchQuery, setSearchQuery } = useOutletContext()
   const [selectedId, setSelectedId] = useState('')
   const query = searchQuery.trim().toLowerCase()
   const filteredUsers = useMemo(() => users.filter((user) => (
@@ -14,9 +14,13 @@ export default function UserManagement() {
   )), [users, query])
   const selectedUser = users.find((user) => user.registrationId === selectedId)
 
-  function deleteUser(registrationId) {
-    const updatedUsers = users.filter((user) => user.registrationId !== registrationId)
-    if (onUsersChange(updatedUsers) && selectedId === registrationId) setSelectedId('')
+  async function deleteUser(registrationId) {
+    try {
+      await onUserDelete(registrationId)
+      if (selectedId === registrationId) setSelectedId('')
+    } catch (error) {
+      window.alert(error.message || 'The user could not be deleted.')
+    }
   }
 
   return (

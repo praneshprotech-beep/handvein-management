@@ -8,3 +8,4 @@ dist/
 .idea/
 *.log
 npm-debug.log*
+server/data/users.json

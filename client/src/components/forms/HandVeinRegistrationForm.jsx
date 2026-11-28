@@ -26,7 +26,7 @@ export default function HandVeinRegistrationForm({ users, onRegister }) {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(handVeinSchema), mode: 'onSubmit' })
 
-  function submitRegistration(values) {
+  async function submitRegistration(values) {
     setSuccessMessage('')
     setFormMessage('')
 
@@ -46,13 +46,13 @@ export default function HandVeinRegistrationForm({ users, onRegister }) {
       return
     }
 
-    if (!onRegister(values)) {
-      setFormMessage('Registration could not be saved. Please try again.')
-      return
+    try {
+      await onRegister(values)
+      reset()
+      setSuccessMessage(`${values.fullName} was registered successfully.`)
+    } catch (error) {
+      setFormMessage(error.message || 'Registration could not be saved. Please try again.')
     }
-
-    reset()
-    setSuccessMessage(`${values.fullName} was registered successfully.`)
   }
 
   return (

@@ -2,16 +2,17 @@ import { useOutletContext } from 'react-router-dom'
 import HandVeinRegistrationForm from '../components/forms/HandVeinRegistrationForm'
 
 export default function UserRegistration() {
-  const { users, onUsersChange } = useOutletContext()
+  const { users, onUserCreate } = useOutletContext()
 
-  function registerUser(values) {
+  async function registerUser(values) {
     const user = {
       ...values,
       email: values.email.toLowerCase(),
       registrationId: values.registrationId.toUpperCase(),
       createdAt: new Date().toISOString(),
     }
-    return onUsersChange([...users, user])
+    await onUserCreate(user)
+    return true
   }
 
   return (

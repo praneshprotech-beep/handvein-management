@@ -9,6 +9,7 @@ import UserManagement from './pages/UserManagement'
 import Verification from './pages/Verification'
 import Settings from './pages/Settings'
 import MenuMessage from './pages/MenuMessage'
+import { usersApi } from './api'
 import './reference.css'
 
 const USERS_STORAGE_KEY = 'handvein.registeredUsers'
@@ -36,7 +37,7 @@ function readRegisteredUsers() {
   }
 }
 
-function AppLayout({ users, onUsersChange, storageError }) {
+function AppLayout({ users, onUsersChange, storageError, isLoadingUsers, onUserCreate, onUserUpdate, onUserDelete }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -59,7 +60,7 @@ function AppLayout({ users, onUsersChange, storageError }) {
           onOpenMenu={() => setMobileMenuOpen(true)}
         />
         {storageError && <p className="storage-warning" role="alert">{storageError}</p>}
-        <Outlet context={{ users, onUsersChange, searchQuery, setSearchQuery }} />
+        <Outlet context={{ users, onUsersChange, searchQuery, setSearchQuery, isLoadingUsers, onUserCreate, onUserUpdate, onUserDelete }} />
         <Footer />
       </div>
     </div>
@@ -69,9 +70,34 @@ function AppLayout({ users, onUsersChange, storageError }) {
 function App() {
   const [users, setUsers] = useState(readRegisteredUsers)
   const [storageError, setStorageError] = useState('')
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true)
 
   useEffect(() => {
     document.title = 'Hand Vein Biometric Management System'
+  }, [])
+
+  useEffect(() => {
+    let active = true
+
+    usersApi.list()
+      .then(({ data }) => {
+        if (!active) return
+        setUsers(data)
+        window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(data))
+        setStorageError('')
+      })
+      .catch((error) => {
+        if (!active) return
+        console.warn('Hand Vein API is unavailable. Showing browser-saved users.', error)
+        setStorageError('The API is unavailable. Showing users saved in this browser.')
+      })
+      .finally(() => {
+        if (active) setIsLoadingUsers(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [])
 
   function onUsersChange(nextUsers) {
@@ -87,6 +113,28 @@ function App() {
     }
   }
 
+  async function onUserCreate(user) {
+    const { data } = await usersApi.create(user)
+    const nextUsers = [...users, data]
+    onUsersChange(nextUsers)
+    return data
+  }
+
+  async function onUserUpdate(registrationId, updates) {
+    const { data } = await usersApi.update(registrationId, updates)
+    const nextUsers = users.map((user) => (
+      user.registrationId === registrationId ? data : user
+    ))
+    onUsersChange(nextUsers)
+    return data
+  }
+
+  async function onUserDelete(registrationId) {
+    await usersApi.remove(registrationId)
+    const nextUsers = users.filter((user) => user.registrationId !== registrationId)
+    onUsersChange(nextUsers)
+  }
+
   return (
     <Routes>
       <Route
@@ -95,6 +143,10 @@ function App() {
             users={users}
             onUsersChange={onUsersChange}
             storageError={storageError}
+            isLoadingUsers={isLoadingUsers}
+            onUserCreate={onUserCreate}
+            onUserUpdate={onUserUpdate}
+            onUserDelete={onUserDelete}
           />
         }
       >
