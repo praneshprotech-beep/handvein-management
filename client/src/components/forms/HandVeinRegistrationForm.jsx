@@ -15,7 +15,13 @@ function FormField({ id, label, error, children }) {
   )
 }
 
-export default function HandVeinRegistrationForm({ users, onRegister }) {
+export default function HandVeinRegistrationForm({
+  users,
+  onRegister,
+  initialValues,
+  onCancel,
+}) {
+  const isEditing = Boolean(initialValues)
   const [successMessage, setSuccessMessage] = useState('')
   const [formMessage, setFormMessage] = useState('')
   const {
@@ -24,14 +30,19 @@ export default function HandVeinRegistrationForm({ users, onRegister }) {
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(handVeinSchema), mode: 'onSubmit' })
+  } = useForm({
+    defaultValues: initialValues,
+    resolver: zodResolver(handVeinSchema),
+    mode: 'onSubmit',
+  })
 
   async function submitRegistration(values) {
     setSuccessMessage('')
     setFormMessage('')
 
     const duplicateId = users.some(
-      (user) => user.registrationId.toLowerCase() === values.registrationId.toLowerCase(),
+      (user) => user.registrationId !== initialValues?.registrationId
+        && user.registrationId.toLowerCase() === values.registrationId.toLowerCase(),
     )
     if (duplicateId) {
       setError('registrationId', { type: 'manual', message: 'This registration ID is already in use.' })
@@ -39,7 +50,8 @@ export default function HandVeinRegistrationForm({ users, onRegister }) {
     }
 
     const duplicateEmail = users.some(
-      (user) => user.email.toLowerCase() === values.email.toLowerCase(),
+      (user) => user.registrationId !== initialValues?.registrationId
+        && user.email.toLowerCase() === values.email.toLowerCase(),
     )
     if (duplicateEmail) {
       setError('email', { type: 'manual', message: 'This email is already registered.' })
@@ -48,8 +60,8 @@ export default function HandVeinRegistrationForm({ users, onRegister }) {
 
     try {
       await onRegister(values)
-      reset()
-      setSuccessMessage(`${values.fullName} was registered successfully.`)
+      if (!isEditing) reset()
+      setSuccessMessage(`${values.fullName} was ${isEditing ? 'updated' : 'registered'} successfully.`)
     } catch (error) {
       setFormMessage(error.message || 'Registration could not be saved. Please try again.')
     }
@@ -59,7 +71,7 @@ export default function HandVeinRegistrationForm({ users, onRegister }) {
     <form className="registration-form" noValidate onSubmit={handleSubmit(submitRegistration)}>
       <div className="form-section-heading">
         <span className="form-section-icon"><UserRoundPlus size={18} /></span>
-        <div><h2>User details</h2><p>Fill in the information below.</p></div>
+        <div><h2>{isEditing ? 'Edit user' : 'User details'}</h2><p>{isEditing ? 'Update the user information below.' : 'Fill in the information below.'}</p></div>
       </div>
 
       <div className="form-fields-grid">
@@ -67,7 +79,7 @@ export default function HandVeinRegistrationForm({ users, onRegister }) {
           <input id="fullName" autoComplete="name" placeholder="e.g. Alex Morgan" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'fullName-error' : undefined} {...register('fullName')} />
         </FormField>
         <FormField id="registrationId" label="Registration ID" error={errors.registrationId}>
-          <input id="registrationId" placeholder="e.g. HV-10024" aria-invalid={Boolean(errors.registrationId)} aria-describedby={errors.registrationId ? 'registrationId-error' : undefined} {...register('registrationId')} />
+          <input id="registrationId" placeholder="e.g. HV-10024" readOnly={isEditing} aria-invalid={Boolean(errors.registrationId)} aria-describedby={errors.registrationId ? 'registrationId-error' : undefined} {...register('registrationId')} />
         </FormField>
         <FormField id="email" label="Email address" error={errors.email}>
           <input id="email" type="email" autoComplete="email" placeholder="name@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} {...register('email')} />
@@ -104,8 +116,12 @@ export default function HandVeinRegistrationForm({ users, onRegister }) {
       )}
       {formMessage && <p className="form-alert" role="alert">{formMessage}</p>}
       <div className="form-actions">
-        <Button type="button" variant="secondary" onClick={() => { reset(); setSuccessMessage(''); setFormMessage('') }}>Clear form</Button>
-        <Button type="submit" variant="primary" disabled={isSubmitting}><UserRoundPlus size={15} /> Register user</Button>
+        {isEditing ? (
+          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+        ) : (
+          <Button type="button" variant="secondary" onClick={() => { reset(); setSuccessMessage(''); setFormMessage('') }}>Clear form</Button>
+        )}
+        <Button type="submit" variant="primary" disabled={isSubmitting}><UserRoundPlus size={15} /> {isEditing ? 'Save changes' : 'Register user'}</Button>
       </div>
     </form>
   )

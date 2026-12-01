@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const API_BASE_URL = import.meta.env.VITE_API_URL
+  || (import.meta.env.DEV ? '' : 'http://localhost:5000')
 const allowedDomains = new Set([
   'http://localhost:5000',
   'http://127.0.0.1:5000',
@@ -13,8 +14,9 @@ export const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-  const url = new URL(config.url || '', config.baseURL)
-  if (!allowedDomains.has(url.origin)) {
+  const url = new URL(config.url || '', config.baseURL || window.location.origin)
+  const isSameOrigin = url.origin === window.location.origin
+  if (!allowedDomains.has(url.origin) && !isSameOrigin) {
     return Promise.reject(new Error('API request blocked: domain is not whitelisted.'))
   }
   return config

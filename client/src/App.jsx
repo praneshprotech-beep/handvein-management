@@ -101,9 +101,9 @@ function App() {
   }, [])
 
   function onUsersChange(nextUsers) {
+    setUsers(nextUsers)
     try {
       window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(nextUsers))
-      setUsers(nextUsers)
       setStorageError('')
       return true
     } catch (error) {

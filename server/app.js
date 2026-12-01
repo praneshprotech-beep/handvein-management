@@ -1,3 +1,4 @@
+
 import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
@@ -7,6 +8,7 @@ import errorHandler from './middleware/errorHandler.js'
 import requireJsonObject from './middleware/requireJsonObject.js'
 
 const app = express()
+console.log("MY HAND VEIN APP.JS IS RUNNING")
 
 const allowedOrigins = new Set([
   'http://localhost:5173',
@@ -14,29 +16,52 @@ const allowedOrigins = new Set([
 ])
 
 app.use(helmet())
+
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(origin)) return callback(null, true)
-    const error = new Error('Request blocked by the API domain allowlist.')
+    if (!origin || allowedOrigins.has(origin)) {
+      return callback(null, true)
+    }
+    const error = new Error('Request blocked by API domain allowlist.')
     error.status = 403
-    return callback(error)
+    callback(error)
   },
 }))
+
 app.use(express.json({ limit: '1mb' }))
 
-app.get('/api/health', (_request, response) => {
-  response.json({ status: 'ok', service: 'Hand Vein API' })
+// ROOT API
+app.get('/', (req, res) => {
+  console.log("ROOT API WAS CALLED")
+
+  res.status(200).json({
+    status: 'ok',
+    message: 'Hand Vein API is running',
+  })
 })
 
+// HEALTH API
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'Hand Vein API',
+  })
+})
+
+// USER API
 app.use('/api/users', requireJsonObject, userRoutes)
+
+// TASK API
 app.use('/api/tasks', requireJsonObject, taskRoutes)
 
-app.use((_request, _response, next) => {
+// 404 HANDLER
+app.use((req, res, next) => {
   const error = new Error('API route not found.')
   error.status = 404
   next(error)
 })
 
+// ERROR HANDLER
 app.use(errorHandler)
 
 export default app

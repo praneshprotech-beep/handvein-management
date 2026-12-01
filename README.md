@@ -29,12 +29,15 @@ npm run client
 
 Open http://localhost:5173. The API runs at http://localhost:5000.
 
+During local development, Vite proxies frontend `/api` requests to the Express API so they remain same-origin in the browser.
+
 ## API
 
-The API uses JSON request and response bodies. User records are stored in MongoDB and retain the hand-vein registration fields used by the dashboard.
+The API uses JSON request and response bodies. User records are stored in MongoDB and retain the hand-vein registration fields used by the dashboard. The registration and User Management pages use Axios for create, read, update, and delete operations; user input is validated and normalized by both the form and MongoDB schema. To connect Atlas, set `MONGODB_URI` in `server/.env` to your cluster connection string. Keep this file private and never commit database credentials.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
+| GET | `/` or `/api` | Show the API endpoint directory as JSON |
 | GET | `/api/health` | Check API availability |
 | GET, POST | `/api/users` | List users or create a user |
 | GET, PUT, PATCH, DELETE | `/api/users/:id` | Read, update, or delete a user by MongoDB ID or registration ID |

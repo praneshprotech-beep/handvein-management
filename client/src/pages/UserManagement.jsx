@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Search, Trash2, UserRound, UserRoundPlus } from 'lucide-react'
+import { Pencil, Search, Trash2, UserRound, UserRoundPlus } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
+import HandVeinRegistrationForm from '../components/forms/HandVeinRegistrationForm'
 
 export default function UserManagement() {
-  const { users, onUserDelete, searchQuery, setSearchQuery } = useOutletContext()
+  const { users, onUserDelete, onUserUpdate, searchQuery, setSearchQuery } = useOutletContext()
   const [selectedId, setSelectedId] = useState('')
+  const [editingId, setEditingId] = useState('')
   const query = searchQuery.trim().toLowerCase()
   const filteredUsers = useMemo(() => users.filter((user) => (
     `${user.fullName} ${user.registrationId} ${user.email} ${user.phoneNumber}`
@@ -13,6 +15,7 @@ export default function UserManagement() {
       .includes(query)
   )), [users, query])
   const selectedUser = users.find((user) => user.registrationId === selectedId)
+  const editingUser = users.find((user) => user.registrationId === editingId)
 
   async function deleteUser(registrationId) {
     try {
@@ -32,7 +35,7 @@ export default function UserManagement() {
         </div>
         <section className="card management-card">
           <div className="management-toolbar">
-            <div><h2>Registered users <span className="count-badge">{users.length}</span></h2><p>Users saved in this browser.</p></div>
+            <div><h2>Registered users <span className="count-badge">{users.length}</span></h2><p>Users stored in MongoDB.</p></div>
             <label className="management-search">
               <Search size={15} aria-hidden="true" />
               <input aria-label="Search registered users" placeholder="Search registered users..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
@@ -52,6 +55,7 @@ export default function UserManagement() {
                     <td>
                       <div className="management-actions">
                         <button className="details-button" type="button" onClick={() => setSelectedId(user.registrationId)}>View details</button>
+                        <button className="details-button" type="button" onClick={() => { setEditingId(user.registrationId); setSelectedId('') }}><Pencil size={14} /> Edit</button>
                         <button className="delete-button" type="button" aria-label={`Delete ${user.fullName}`} onClick={() => deleteUser(user.registrationId)}><Trash2 size={15} /></button>
                       </div>
                     </td>
@@ -86,6 +90,17 @@ export default function UserManagement() {
               <div><dt>Enrolled hand</dt><dd>{selectedUser.handSelection}</dd></div>
               <div><dt>Purpose</dt><dd>{selectedUser.enrollmentPurpose}</dd></div>
             </dl>
+          </section>
+        )}
+        {editingUser && (
+          <section className="card feature-card user-edit-card">
+            <HandVeinRegistrationForm
+              key={editingUser.registrationId}
+              users={users}
+              initialValues={editingUser}
+              onRegister={(updates) => onUserUpdate(editingUser.registrationId, updates)}
+              onCancel={() => setEditingId('')}
+            />
           </section>
         )}
       </div>

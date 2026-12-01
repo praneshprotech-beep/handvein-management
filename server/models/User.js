@@ -51,11 +51,13 @@ const userSchema = new mongoose.Schema({
   gender: {
     type: String,
     required: true,
+    trim: true,
     enum: ['Female', 'Male', 'Non-binary', 'Prefer not to say'],
   },
   handSelection: {
     type: String,
     required: true,
+    trim: true,
     enum: ['Left', 'Right'],
   },
   enrollmentPurpose: {
