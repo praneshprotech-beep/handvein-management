@@ -13,7 +13,7 @@ cd ../client
 npm install
 ```
 
-Run MongoDB locally, or set `MONGODB_URI` to your MongoDB connection string. The API uses `mongodb://127.0.0.1:27017/hand-vein-management` by default. To configure it with environment variables, copy `server/.env.example` to `server/.env` and update the values.
+Run MongoDB locally, or set `MONGODB_URI` to your MongoDB connection string. The API uses `mongodb://127.0.0.1:27017/hand-vein-management` by default. Configure `MONGODB_URI`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the existing `server/.env` file. Keep this file private, never put the API secret in frontend code, and do not commit credentials.
 
 Start the API (from the repository root):
 
@@ -33,7 +33,7 @@ During local development, Vite proxies frontend `/api` requests to the Express A
 
 ## API
 
-The API uses JSON request and response bodies. User records are stored in MongoDB and retain the hand-vein registration fields used by the dashboard. The registration and User Management pages use Axios for create, read, update, and delete operations; user input is validated and normalized by both the form and MongoDB schema. To connect Atlas, set `MONGODB_URI` in `server/.env` to your cluster connection string. Keep this file private and never commit database credentials.
+Most API endpoints use JSON request and response bodies; task attachment uploads use `multipart/form-data`. User records are stored in MongoDB and retain the hand-vein registration fields used by the dashboard. The registration and User Management pages use Axios for create, read, update, and delete operations; user input is validated and normalized by both the form and MongoDB schema. To connect Atlas, set `MONGODB_URI` in `server/.env` to your cluster connection string. Keep this file private and never commit database credentials.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
@@ -41,15 +41,21 @@ The API uses JSON request and response bodies. User records are stored in MongoD
 | GET | `/api/health` | Check API availability |
 | GET, POST | `/api/users` | List users or create a user |
 | GET, PUT, PATCH, DELETE | `/api/users/:id` | Read, update, or delete a user by MongoDB ID or registration ID |
-| GET, POST | `/api/tasks` | List tasks or create a task |
+| GET, POST | `/api/tasks` | List tasks or create a task, optionally with image attachments |
 | GET, PUT, PATCH, DELETE | `/api/tasks/:id` | Read, update, or delete a task by MongoDB ID |
+| POST | `/api/tasks/:id/attachments` | Upload up to 5 task images (5 MB each) |
 
-Task fields include `title`, optional `description`, `status` (`pending`, `in_progress`, or `completed`), optional `dueDate`, and optional `assignedTo` (a user MongoDB ID).
+Task fields include `title`, optional `description`, `status` (`pending`, `in_progress`, or `completed`), optional `dueDate`, optional `assignedTo` (a user MongoDB ID), and `attachments` (Cloudinary HTTPS image URLs and metadata).
+
+Create a task with images in one request using `POST /api/tasks` and `multipart/form-data`. In Postman, add `title` (Text), `description` (Text), `status` (Text, such as `pending`), and `file` (File). You may also use `attachments` as the file key to attach multiple images. Alternatively, add images to an existing task with `POST /api/tasks/:id/attachments`, using the `attachments` file key. Both upload methods accept up to 5 images per request, 5 MB per image. Supported formats are JPEG, PNG, GIF, WebP, AVIF, BMP, and TIFF. The API uploads images to Cloudinary and stores each secure URL and its metadata in the task document; `GET /api/tasks` and `GET /api/tasks/:id` return the attachments. In Postman, remove any enabled form-data row with a blank key.
 
 ## Checks
 
 ```sh
-cd client
+cd server
+npm test
+
+cd ../client
 npm run build
 npm run lint
 ```

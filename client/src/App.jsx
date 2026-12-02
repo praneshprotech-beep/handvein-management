@@ -9,6 +9,7 @@ import UserManagement from './pages/UserManagement'
 import Verification from './pages/Verification'
 import Settings from './pages/Settings'
 import MenuMessage from './pages/MenuMessage'
+import TaskAttachments from './pages/TaskAttachments'
 import { usersApi } from './api'
 import './reference.css'
 
@@ -155,7 +156,7 @@ function App() {
         <Route path="users" element={<UserManagement />} />
         <Route path="verification" element={<Verification />} />
         <Route path="settings" element={<Settings />} />
-        <Route path="file" element={<MenuMessage title="File Management" message="Hand Vein user profiles are stored in this browser." />} />
+        <Route path="file" element={<TaskAttachments />} />
         <Route path="edit" element={<MenuMessage title="Edit Management" message="Use User Management to review or remove registered Hand Vein profiles." />} />
         <Route path="help" element={<MenuMessage title="Help" message="Register a user, manage profiles, or try a simulated verification." />} />
         <Route path="login" element={<MenuMessage title="Login" message="Authentication is not connected in this Hand Vein demo." />} />

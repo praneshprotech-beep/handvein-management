@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import errorHandler from '../middleware/errorHandler.js'
+
+test('reports missing Cloudinary environment variables as a 503 configuration error', (context) => {
+  context.mock.method(console, 'error', () => {})
+  const error = new Error(
+    'Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in server/.env.',
+  )
+  error.status = 503
+  error.code = 'CLOUDINARY_NOT_CONFIGURED'
+
+  let statusCode
+  let responseBody
+  const response = {
+    status(code) {
+      statusCode = code
+      return this
+    },
+    json(body) {
+      responseBody = body
+      return this
+    },
+  }
+
+  errorHandler(error, {}, response, () => {})
+
+  assert.equal(statusCode, 503)
+  assert.equal(responseBody.message, error.message)
+})

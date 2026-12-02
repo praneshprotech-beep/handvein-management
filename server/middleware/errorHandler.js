@@ -1,8 +1,15 @@
 export default function errorHandler(error, _request, response, _next) {
   let statusCode = Number(error.statusCode || error.status) || 500
-  let message = statusCode < 500 ? error.message : 'The server could not complete the request.'
+  let message = statusCode < 500 || error.code === 'CLOUDINARY_NOT_CONFIGURED'
+    ? error.message
+    : 'The server could not complete the request.'
 
-  if (error.code === 11000) {
+  if (error.name === 'MulterError') {
+    statusCode = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400
+    message = error.code === 'LIMIT_FILE_SIZE'
+      ? 'Each task attachment must be 5 MB or smaller.'
+      : 'The task attachment upload is invalid or exceeds the file limit.'
+  } else if (error.code === 11000) {
     statusCode = 409
     message = 'A record with one of these unique values already exists.'
   } else if (error.name === 'ValidationError' || error.name === 'CastError') {

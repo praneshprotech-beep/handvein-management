@@ -52,7 +52,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/users', requireJsonObject, userRoutes)
 
 // TASK API
-app.use('/api/tasks', requireJsonObject, taskRoutes)
+app.use('/api/tasks', taskRoutes)
 
 // 404 HANDLER
 app.use((req, res, next) => {
