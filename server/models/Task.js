@@ -1,14 +1,20 @@
 import mongoose from 'mongoose'
 
 const taskAttachmentSchema = new mongoose.Schema({
-  url: {
+  imageUrl: {
     type: String,
     required: true,
     match: /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//,
   },
-  publicId: {
+  imagePublicId: {
     type: String,
     required: true,
+  },
+  url: {
+    type: String,
+  },
+  publicId: {
+    type: String,
   },
   originalName: {
     type: String,
@@ -24,6 +30,11 @@ const taskAttachmentSchema = new mongoose.Schema({
     max: 5 * 1024 * 1024,
   },
 }, { _id: true })
+
+taskAttachmentSchema.pre('validate', function migrateLegacyCloudinaryFields() {
+  if (!this.imageUrl && this.url) this.imageUrl = this.url
+  if (!this.imagePublicId && this.publicId) this.imagePublicId = this.publicId
+})
 
 const taskSchema = new mongoose.Schema({
   title: {

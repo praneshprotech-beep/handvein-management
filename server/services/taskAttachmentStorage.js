@@ -28,8 +28,8 @@ function uploadBuffer(buffer) {
 export async function storeTaskAttachment(file) {
   const result = await uploadBuffer(file.buffer)
   return {
-    url: result.secure_url,
-    publicId: result.public_id,
+    imageUrl: result.secure_url,
+    imagePublicId: result.public_id,
     originalName: file.originalname,
     mimeType: file.mimetype,
     size: file.size,
@@ -41,7 +41,9 @@ export async function removeTaskAttachments(attachments) {
 
   const cloudinary = getCloudinary()
   const results = await Promise.allSettled(
-    attachments.map(({ publicId }) => cloudinary.uploader.destroy(publicId, { resource_type: 'image' })),
+    attachments.map(({ imagePublicId, publicId }) => (
+      cloudinary.uploader.destroy(imagePublicId || publicId, { resource_type: 'image' })
+    )),
   )
 
   for (const result of results) {

@@ -10,6 +10,7 @@ const allowedDomains = new Set([
 export const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -25,15 +26,25 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message = error.response?.data?.message
+    error.status = error.response?.status
+    const message = (error.response?.status === 502 ? 'The Hand Vein API is currently unavailable.' : null)
+      || error.response?.data?.message
       || (error.code === 'ECONNABORTED' ? 'The server took too long to respond.' : null)
       || (error.code === 'ERR_NETWORK' ? 'Unable to reach the Hand Vein API.' : null)
+      || (error.response?.status >= 500 ? 'The Hand Vein API is currently unavailable.' : null)
       || error.message
       || 'An unexpected API error occurred.'
 
     return Promise.reject(new Error(message))
   },
 )
+
+export const authApi = {
+  register: (account) => api.post('/api/auth/register', account),
+  login: (credentials) => api.post('/api/auth/login', credentials),
+  logout: () => api.post('/api/auth/logout', {}),
+  me: () => api.get('/api/auth/me'),
+}
 
 export const usersApi = {
   list: () => api.get('/api/users'),

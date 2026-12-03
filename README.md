@@ -13,7 +13,7 @@ cd ../client
 npm install
 ```
 
-Run MongoDB locally, or set `MONGODB_URI` to your MongoDB connection string. The API uses `mongodb://127.0.0.1:27017/hand-vein-management` by default. Configure `MONGODB_URI`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the existing `server/.env` file. Keep this file private, never put the API secret in frontend code, and do not commit credentials.
+Run MongoDB locally, or set `MONGODB_URI` to your MongoDB connection string. The API uses `mongodb://127.0.0.1:27017/hand-vein-management` by default. Configure `MONGODB_URI`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the existing `server/.env` file. `JWT_SECRET` must be a private, random value of at least 32 characters. Keep this file private, never put secrets in frontend code, and do not commit credentials.
 
 Start the API (from the repository root):
 
@@ -39,13 +39,17 @@ Most API endpoints use JSON request and response bodies; task attachment uploads
 | --- | --- | --- |
 | GET | `/` or `/api` | Show the API endpoint directory as JSON |
 | GET | `/api/health` | Check API availability |
-| GET, POST | `/api/users` | List users or create a user |
-| GET, PUT, PATCH, DELETE | `/api/users/:id` | Read, update, or delete a user by MongoDB ID or registration ID |
-| GET, POST | `/api/tasks` | List tasks or create a task, optionally with image attachments |
-| GET, PUT, PATCH, DELETE | `/api/tasks/:id` | Read, update, or delete a task by MongoDB ID |
-| POST | `/api/tasks/:id/attachments` | Upload up to 5 task images (5 MB each) |
+| POST | `/api/auth/register` | Create an account with name, email, department, age, and password |
+| POST | `/api/auth/login` | Verify credentials and set a signed, HttpOnly JWT cookie |
+| POST | `/api/auth/logout` | Clear the authentication cookie |
+| GET | `/api/auth/me` | Return the signed-in account |
+| GET, POST | `/api/users` | List or create hand-vein users (requires login) |
+| GET, PUT, PATCH, DELETE | `/api/users/:id` | Read, update, or delete a hand-vein user (requires login) |
+| GET, POST | `/api/tasks` | List or create tasks (requires login) |
+| GET, PUT, PATCH, DELETE | `/api/tasks/:id` | Read, update, or delete a task (requires login) |
+| POST | `/api/tasks/:id/attachments` | Upload up to 5 task images (5 MB each, requires login) |
 
-Task fields include `title`, optional `description`, `status` (`pending`, `in_progress`, or `completed`), optional `dueDate`, optional `assignedTo` (a user MongoDB ID), and `attachments` (Cloudinary HTTPS image URLs and metadata).
+Task fields include `title`, optional `description`, `status` (`pending`, `in_progress`, or `completed`), optional `dueDate`, optional `assignedTo` (a user MongoDB ID), and `attachments`. Each uploaded attachment stores its Cloudinary HTTPS address as `imageUrl` and Cloudinary public ID as `imagePublicId`, along with file metadata. Image selection is not available in the frontend; use the documented Postman endpoint.
 
 Create a task with images in one request using `POST /api/tasks` and `multipart/form-data`. In Postman, add `title` (Text), `description` (Text), `status` (Text, such as `pending`), and `file` (File). You may also use `attachments` as the file key to attach multiple images. Alternatively, add images to an existing task with `POST /api/tasks/:id/attachments`, using the `attachments` file key. Both upload methods accept up to 5 images per request, 5 MB per image. Supported formats are JPEG, PNG, GIF, WebP, AVIF, BMP, and TIFF. The API uploads images to Cloudinary and stores each secure URL and its metadata in the task document; `GET /api/tasks` and `GET /api/tasks/:id` return the attachments. In Postman, remove any enabled form-data row with a blank key.
 

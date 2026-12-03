@@ -66,16 +66,16 @@ export default function TaskAttachments() {
             <div className="attachments-grid">
               {attachments.map((attachment) => (
                 <article className="attachment-card" key={attachment._id || attachment.url}>
-                  <a href={attachment.url} target="_blank" rel="noreferrer">
+                  <a href={attachment.imageUrl || attachment.url} target="_blank" rel="noreferrer">
                     <img
                       className="attachment-preview"
-                      src={attachment.url}
+                      src={attachment.imageUrl || attachment.url}
                       alt={attachment.originalName || `Attachment for ${attachment.taskTitle}`}
                       loading="lazy"
                     />
                   </a>
                   <div className="attachment-caption">
-                    <strong>{attachment.originalName}</strong>
+                    <strong>{attachment.originalName || 'Task image'}</strong>
                     <span>{attachment.taskTitle}</span>
                   </div>
                 </article>

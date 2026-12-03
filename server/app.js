@@ -1,9 +1,12 @@
 
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
 import express from 'express'
 import helmet from 'helmet'
+import authRoutes from './routes/authRoutes.js'
 import taskRoutes from './routes/taskRoutes.js'
 import userRoutes from './routes/userRoutes.js'
+import authenticate from './middleware/authenticate.js'
 import errorHandler from './middleware/errorHandler.js'
 import requireJsonObject from './middleware/requireJsonObject.js'
 
@@ -18,6 +21,7 @@ const allowedOrigins = new Set([
 app.use(helmet())
 
 app.use(cors({
+  credentials: true,
   origin(origin, callback) {
     if (!origin || allowedOrigins.has(origin)) {
       return callback(null, true)
@@ -28,6 +32,7 @@ app.use(cors({
   },
 }))
 
+app.use(cookieParser())
 app.use(express.json({ limit: '1mb' }))
 
 // ROOT API
@@ -49,10 +54,11 @@ app.get('/api/health', (req, res) => {
 })
 
 // USER API
-app.use('/api/users', requireJsonObject, userRoutes)
+app.use('/api/auth', requireJsonObject, authRoutes)
+app.use('/api/users', authenticate, requireJsonObject, userRoutes)
 
 // TASK API
-app.use('/api/tasks', taskRoutes)
+app.use('/api/tasks', authenticate, taskRoutes)
 
 // 404 HANDLER
 app.use((req, res, next) => {
