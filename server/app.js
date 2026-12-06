@@ -9,6 +9,7 @@ import userRoutes from './routes/userRoutes.js'
 import authenticate from './middleware/authenticate.js'
 import errorHandler from './middleware/errorHandler.js'
 import requireJsonObject from './middleware/requireJsonObject.js'
+import aiRouter from './routes/aiRouter.js'
 
 const app = express()
 console.log("MY HAND VEIN APP.JS IS RUNNING")
@@ -56,6 +57,7 @@ app.get('/api/health', (req, res) => {
 // USER API
 app.use('/api/auth', requireJsonObject, authRoutes)
 app.use('/api/users', authenticate, requireJsonObject, userRoutes)
+app.use('/api/ai', authenticate, requireJsonObject, aiRouter)
 
 // TASK API
 app.use('/api/tasks', authenticate, taskRoutes)

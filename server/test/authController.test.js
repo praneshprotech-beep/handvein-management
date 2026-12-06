@@ -48,6 +48,8 @@ test('registers an account and logs in with an HttpOnly JWT cookie', async () =>
 
     assert.equal(registrationResponse.statusCode, 201)
     assert.equal(registrationResponse.body.account.email, 'taylor@example.com')
+    assert.equal(registrationResponse.body.account.role, 'member')
+    assert.equal(storedAccount.role, 'member')
     assert.equal('password' in registrationResponse.body.account, false)
     assert.equal(await verifyPassword('safe-example-password', storedAccount.password), true)
 

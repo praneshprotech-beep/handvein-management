@@ -1,6 +1,6 @@
 export default function errorHandler(error, _request, response, _next) {
   let statusCode = Number(error.statusCode || error.status) || 500
-  let message = statusCode < 500 || error.code === 'CLOUDINARY_NOT_CONFIGURED'
+  let message = statusCode < 500 || ['CLOUDINARY_NOT_CONFIGURED', 'AI_NOT_CONFIGURED'].includes(error.code)
     ? error.message
     : 'The server could not complete the request.'
 

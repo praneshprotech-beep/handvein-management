@@ -12,6 +12,7 @@ import Verification from './pages/Verification'
 import Settings from './pages/Settings'
 import MenuMessage from './pages/MenuMessage'
 import TaskAttachments from './pages/TaskAttachments'
+import AiChat from './components/AiChat'
 import { authApi, usersApi } from './api'
 import './reference.css'
 
@@ -24,6 +25,13 @@ function RequireAuth({ authStatus }) {
     return <Navigate to="/login" replace state={{ from: location }} />
   }
   return <Outlet />
+}
+
+function RequireRole({ currentAccount, role, children }) {
+  if (currentAccount?.role !== role) {
+    return <Navigate to="/" replace />
+  }
+  return children
 }
 
 function AppLayout({
@@ -44,6 +52,7 @@ function AppLayout({
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onNavigate={() => setMobileMenuOpen(false)}
+        currentAccount={currentAccount}
       />
       {mobileMenuOpen && (
         <button
@@ -201,11 +210,20 @@ function App() {
           )}
         >
           <Route index element={<Dashboard />} />
-          <Route path="register" element={<UserRegistration />} />
-          <Route path="users" element={<UserManagement />} />
+          <Route path="register" element={(
+            <RequireRole currentAccount={currentAccount} role="admin">
+              <UserRegistration />
+            </RequireRole>
+          )} />
+          <Route path="users" element={(
+            <RequireRole currentAccount={currentAccount} role="admin">
+              <UserManagement />
+            </RequireRole>
+          )} />
           <Route path="verification" element={<Verification />} />
           <Route path="settings" element={<Settings />} />
           <Route path="file" element={<TaskAttachments />} />
+          <Route path="ai" element={<AiChat />} />
           <Route path="edit" element={<MenuMessage title="Edit Management" message="Use User Management to review or remove registered Hand Vein profiles." />} />
           <Route path="help" element={<MenuMessage title="Help" message="Register a user, manage profiles, or try a simulated verification." />} />
         </Route>

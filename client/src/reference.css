@@ -1258,6 +1258,105 @@ button {
   min-height: 88px;
 }
 
+.ai-assistant-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ai-panel {
+  display: flex;
+  min-height: 330px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.ai-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  color: #164e9d;
+  background: #dbe8f8;
+}
+
+.ai-panel-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.ai-panel-heading p {
+  margin: 4px 0 0;
+  color: #5f6b7a;
+  font-size: 13px;
+}
+
+.ai-answer {
+  min-height: 110px;
+  padding: 12px;
+  border: 1px solid #dfe5ef;
+  background: #f8fafc;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-form {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.ai-form textarea,
+.ai-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+}
+
+.ai-form textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.ai-form button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.ai-summary-form label {
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  .ai-assistant-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .button,
 .details-button,
 .delete-button,

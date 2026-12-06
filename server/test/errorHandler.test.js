@@ -28,3 +28,28 @@ test('reports missing Cloudinary environment variables as a 503 configuration er
   assert.equal(statusCode, 503)
   assert.equal(responseBody.message, error.message)
 })
+
+test('reports missing AI configuration as a 503 configuration error', (context) => {
+  context.mock.method(console, 'error', () => {})
+  const error = new Error('AI is not configured. Set GEMINI_API_KEY in server/.env.')
+  error.status = 503
+  error.code = 'AI_NOT_CONFIGURED'
+
+  let statusCode
+  let responseBody
+  const response = {
+    status(code) {
+      statusCode = code
+      return this
+    },
+    json(body) {
+      responseBody = body
+      return this
+    },
+  }
+
+  errorHandler(error, {}, response, () => {})
+
+  assert.equal(statusCode, 503)
+  assert.equal(responseBody.message, error.message)
+})

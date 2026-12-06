@@ -52,3 +52,12 @@ export const usersApi = {
   update: (registrationId, updates) => api.put(`/api/users/${encodeURIComponent(registrationId)}`, updates),
   remove: (registrationId) => api.delete(`/api/users/${encodeURIComponent(registrationId)}`),
 }
+
+export const aiApi = {
+  chat: (message) => api.post('/api/ai/chat', { message }, { timeout: 40000 }),
+  summarizeTask: (taskId) => api.post(
+    `/api/ai/tasks/${encodeURIComponent(taskId)}/summarize`,
+    {},
+    { timeout: 40000 },
+  ),
+}

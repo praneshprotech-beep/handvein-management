@@ -22,6 +22,7 @@ function publicAccount(account) {
     email: account.email,
     department: account.department,
     age: account.age,
+    role: account.role || 'member',
   }
 }
 
@@ -58,6 +59,7 @@ export async function register(request, response) {
     department: department.trim(),
     age: numericAge,
     password: await hashPassword(password),
+    role: 'member',
   })
 
   return response.status(201).json({

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import cookieParser from 'cookie-parser'
 import express from 'express'
+import Account from '../models/Account.js'
 import {
   createAuthToken,
   hashPassword,
@@ -13,6 +14,9 @@ import authenticate from '../middleware/authenticate.js'
 test('hashes passwords and accepts only valid signed cookie sessions', async (context) => {
   const previousSecret = process.env.JWT_SECRET
   process.env.JWT_SECRET = 'test-secret-with-more-than-thirty-two-characters'
+  context.mock.method(Account, 'findById', () => ({
+    select: async () => ({ id: 'account-123', role: 'member' }),
+  }))
 
   try {
     const password = 'safe-example-password'
@@ -28,7 +32,7 @@ test('hashes passwords and accepts only valid signed cookie sessions', async (co
     const app = express()
     app.use(cookieParser())
     app.get('/protected', authenticate, (request, response) => {
-      response.json({ accountId: request.auth.accountId })
+      response.json({ accountId: request.auth.accountId, role: request.auth.role })
     })
 
     const server = await new Promise((resolve) => {
@@ -41,7 +45,7 @@ test('hashes passwords and accepts only valid signed cookie sessions', async (co
     const url = `http://127.0.0.1:${server.address().port}/protected`
     const authorized = await fetch(url, { headers: { Cookie: `token=${token}` } })
     assert.equal(authorized.status, 200)
-    assert.deepEqual(await authorized.json(), { accountId: 'account-123' })
+    assert.deepEqual(await authorized.json(), { accountId: 'account-123', role: 'member' })
 
     const unauthorized = await fetch(url)
     assert.equal(unauthorized.status, 401)

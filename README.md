@@ -13,7 +13,9 @@ cd ../client
 npm install
 ```
 
-Run MongoDB locally, or set `MONGODB_URI` to your MongoDB connection string. The API uses `mongodb://127.0.0.1:27017/hand-vein-management` by default. Configure `MONGODB_URI`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the existing `server/.env` file. `JWT_SECRET` must be a private, random value of at least 32 characters. Keep this file private, never put secrets in frontend code, and do not commit credentials.
+Run MongoDB locally, or set `MONGODB_URI` to your MongoDB connection string. The API uses `mongodb://127.0.0.1:27017/hand-vein-management` by default. Configure `MONGODB_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the existing `server/.env` file. `JWT_SECRET` must be a private, random value of at least 32 characters. Keep this file private, never put secrets in frontend code, and do not commit credentials. Since the JWT value was shared in chat, replace it with a new random value before using the app; this will invalidate existing login cookies.
+
+The AI endpoints require a Google Gemini API key in `GEMINI_API_KEY`; optionally set `GEMINI_MODEL` (defaults to `gemini-2.5-flash`). The key stays on the server and is never sent to the browser. Task summaries send the task title, description, status, and due date to Google Gemini; attachments and biometric user profiles are excluded. Avoid storing sensitive personal or biometric information in task text.
 
 Start the API (from the repository root):
 
@@ -43,11 +45,17 @@ Most API endpoints use JSON request and response bodies; task attachment uploads
 | POST | `/api/auth/login` | Verify credentials and set a signed, HttpOnly JWT cookie |
 | POST | `/api/auth/logout` | Clear the authentication cookie |
 | GET | `/api/auth/me` | Return the signed-in account |
-| GET, POST | `/api/users` | List or create hand-vein users (requires login) |
-| GET, PUT, PATCH, DELETE | `/api/users/:id` | Read, update, or delete a hand-vein user (requires login) |
-| GET, POST | `/api/tasks` | List or create tasks (requires login) |
-| GET, PUT, PATCH, DELETE | `/api/tasks/:id` | Read, update, or delete a task (requires login) |
-| POST | `/api/tasks/:id/attachments` | Upload up to 5 task images (5 MB each, requires login) |
+| GET, POST | `/api/users` | List hand-vein users (login); create (admin) |
+| GET, PUT, PATCH, DELETE | `/api/users/:id` | Read (login); update or delete (admin) |
+| GET, POST | `/api/tasks` | List (login); create (admin) |
+| GET, PUT, PATCH, DELETE | `/api/tasks/:id` | Read (login); update or delete (admin) |
+| POST | `/api/tasks/:id/attachments` | Upload up to 5 task images (admin; 5 MB each) |
+| POST | `/api/ai/chat` | Ask the AI assistant (login; 5 AI requests/minute/account) |
+| POST | `/api/ai/tasks/:id/summarize` | Summarize a task (login; shared AI rate limit) |
+
+New accounts always receive the `member` role; the registration endpoint ignores any requested role. Authenticated members can read user/task records and use AI, but only admins can create, modify, or delete user/task records and upload task attachments. Promote or demote an existing account from the server directory with `npm run account:role -- <email> <admin|member>`. This command requires access to the configured MongoDB database. The sidebar hides admin pages for members and includes the AI Assistant for both roles; the API enforces the same permissions independently.
+
+To try AI in Postman, sign in with `POST http://localhost:5000/api/auth/login` using JSON credentials and keep the returned `token` cookie in Postman's cookie jar. Then send `POST http://localhost:5000/api/ai/chat` with `Content-Type: application/json` and body `{"message":"What should I check before completing an enrollment task?"}`. To summarize a task, send `POST http://localhost:5000/api/ai/tasks/<task-id>/summarize` with JSON body `{}`. Both AI endpoints require a valid session and share a limit of 5 requests per minute per account; a `429` response means wait for the next window. Without `GEMINI_API_KEY`, the API responds with `503`.
 
 Task fields include `title`, optional `description`, `status` (`pending`, `in_progress`, or `completed`), optional `dueDate`, optional `assignedTo` (a user MongoDB ID), and `attachments`. Each uploaded attachment stores its Cloudinary HTTPS address as `imageUrl` and Cloudinary public ID as `imagePublicId`, along with file metadata. Image selection is not available in the frontend; use the documented Postman endpoint.
 

@@ -36,6 +36,12 @@ const accountSchema = new mongoose.Schema({
     required: true,
     select: false,
   },
+  role: {
+    type: String,
+    enum: ['admin', 'member'],
+    default: 'member',
+    required: true,
+  },
 }, { timestamps: true })
 
 const Account = mongoose.model('Account', accountSchema)
