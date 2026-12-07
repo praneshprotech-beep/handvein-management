@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { Menu } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-export default function Navbar({ onOpenMenu, onLogout, currentAccount }) {
+export default function Navbar({
+  onOpenMenu,
+  onLogout,
+  currentAccount,
+  connectionId,
+  connectionStatus,
+}) {
   const [logoutError, setLogoutError] = useState('')
 
   async function logout() {
@@ -14,29 +20,51 @@ export default function Navbar({ onOpenMenu, onLogout, currentAccount }) {
     }
   }
 
+  const initials = currentAccount?.name
+    ?.split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+
   return (
     <>
-      <header className="simple-topbar">
-        <div className="simple-menu">
+      <header className="topbar">
+        <div className="topbar-left">
           <button
             className="mobile-menu-button"
             type="button"
             aria-label="Open navigation menu"
             onClick={onOpenMenu}
           >
-            <Menu size={18} />
+            <Menu size={19} />
           </button>
-          <Link className="simple-utility-link" to="/file">File</Link>
-          <Link className="simple-utility-link" to="/edit">Edit</Link>
-          <Link className="simple-utility-link" to="/help">Help</Link>
+          <div className="mobile-brand"><span>VEINX</span></div>
+          <div className="topbar-context">
+            <span>VEINX</span>
+            <strong>Operations console</strong>
+          </div>
         </div>
-        <h1>Hand Vein Biometric Management System</h1>
-        <div className="simple-account-actions">
-          {currentAccount && <span className="account-name">{currentAccount.name}</span>}
-          <Link to="/account/register">Register</Link>
-          {currentAccount
-            ? <button type="button" onClick={logout}>Logout</button>
-            : <Link to="/login">Login</Link>}
+        <div className="topbar-actions">
+          <div className={`connection-chip ${connectionStatus}`} aria-live="polite">
+            <span className="connection-dot" />
+            <span className="connection-copy">
+              <strong>{connectionStatus === 'connected' ? 'Connected to server' : connectionStatus === 'connecting' ? 'Connecting to server' : 'Server disconnected'}</strong>
+              <code>{connectionId ? `ID: ${connectionId}` : 'Waiting for connection ID'}</code>
+            </span>
+          </div>
+          <span className="topbar-divider" />
+          <Link className="account-register-link" to="/account/register">
+            Create account
+          </Link>
+          <div className="profile-button">
+            <span className="admin-avatar">{initials || 'VS'}</span>
+            <span className="admin-copy">
+              <strong>{currentAccount?.name || 'Account'}</strong>
+              <small>{currentAccount?.role === 'admin' ? 'Administrator' : 'Workspace member'}</small>
+            </span>
+            <button type="button" className="topbar-signout" onClick={logout}>Sign out</button>
+          </div>
         </div>
       </header>
       {logoutError && <p className="auth-nav-error" role="alert">{logoutError}</p>}

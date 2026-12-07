@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Search, Trash2, UserRound, UserRoundPlus } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import HandVeinRegistrationForm from '../components/forms/HandVeinRegistrationForm'
@@ -8,16 +7,32 @@ export default function UserManagement() {
   const { users, onUserDelete, onUserUpdate, searchQuery, setSearchQuery } = useOutletContext()
   const [selectedId, setSelectedId] = useState('')
   const [editingId, setEditingId] = useState('')
+  const [handFilter, setHandFilter] = useState('all')
+  const [sortOrder, setSortOrder] = useState('newest')
+  const [currentPage, setCurrentPage] = useState(1)
   const query = searchQuery.trim().toLowerCase()
-  const filteredUsers = useMemo(() => users.filter((user) => (
-    `${user.fullName} ${user.registrationId} ${user.email} ${user.phoneNumber}`
-      .toLowerCase()
-      .includes(query)
-  )), [users, query])
+  const pageSize = 8
+  const filteredUsers = useMemo(() => users
+    .filter((user) => (
+      `${user.fullName} ${user.registrationId} ${user.email} ${user.phoneNumber}`
+        .toLowerCase()
+        .includes(query)
+    ))
+    .filter((user) => handFilter === 'all' || user.handSelection === handFilter)
+    .sort((a, b) => {
+      if (sortOrder === 'name') return a.fullName.localeCompare(b.fullName)
+      const difference = new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+      return sortOrder === 'oldest' ? -difference : difference
+    }), [users, query, handFilter, sortOrder])
+  const pageCount = Math.max(1, Math.ceil(filteredUsers.length / pageSize))
+  const displayedPage = Math.min(currentPage, pageCount)
+  const pageUsers = filteredUsers.slice((displayedPage - 1) * pageSize, displayedPage * pageSize)
   const selectedUser = users.find((user) => user.registrationId === selectedId)
   const editingUser = users.find((user) => user.registrationId === editingId)
 
   async function deleteUser(registrationId) {
+    const user = users.find((entry) => entry.registrationId === registrationId)
+    if (!user || !window.confirm(`Permanently delete ${user.fullName} (${user.registrationId})?`)) return
     try {
       await onUserDelete(registrationId)
       if (selectedId === registrationId) setSelectedId('')
@@ -30,47 +45,68 @@ export default function UserManagement() {
     <main className="dashboard-main">
       <div className="dashboard-content feature-page">
         <div className="page-heading page-heading-row">
-          <div><span className="eyebrow"><span className="eyebrow-line" /> ENROLLED PROFILES</span><h1>User Management</h1><p>Find, view, or delete a registered user.</p></div>
-          <Link className="button button-primary" to="/register"><UserRoundPlus size={15} /> Register user</Link>
+          <div><h1>Identity Archive</h1><p>Search, inspect, and manage profiles from your connected database.</p></div>
+          <Link className="button button-primary" to="/register">New registration</Link>
         </div>
-        <section className="card management-card">
+        <section className="card management-card identity-archive">
           <div className="management-toolbar">
-            <div><h2>Registered users <span className="count-badge">{users.length}</span></h2><p>Users stored in MongoDB.</p></div>
+            <div><h2>Registered identities <span className="count-badge">{users.length}</span></h2><p>Actual user profiles returned by the Hand Vein API.</p></div>
             <label className="management-search">
-              <Search size={15} aria-hidden="true" />
               <input aria-label="Search registered users" placeholder="Search registered users..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
+            </label>
+          </div>
+          <div className="records-toolbar">
+            <label>Hand enrolled
+              <select value={handFilter} onChange={(event) => { setHandFilter(event.target.value); setCurrentPage(1) }}>
+                <option value="all">All hands</option><option value="Left">Left hand</option><option value="Right">Right hand</option>
+              </select>
+            </label>
+            <label>Sort by
+              <select value={sortOrder} onChange={(event) => { setSortOrder(event.target.value); setCurrentPage(1) }}>
+                <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option>
+              </select>
             </label>
           </div>
           <div className="table-scroll">
             <table className="users-table management-table">
-              <thead><tr><th>User</th><th>Registration ID</th><th>Phone</th><th>Hand</th><th>Age</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Name</th><th>User ID</th><th>Registered</th><th>Phone</th><th>Hand</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
-                {filteredUsers.length ? filteredUsers.map((user) => (
-                  <tr key={user.registrationId}>
+                {pageUsers.length ? pageUsers.map((user) => (
+                  <tr key={user.registrationId} className={selectedId === user.registrationId ? 'is-selected' : undefined}>
                     <td><div className="table-user"><span className="user-avatar blue">{user.fullName.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}</span><span><strong>{user.fullName}</strong><small>{user.email}</small></span></div></td>
                     <td className="user-id">{user.registrationId}</td>
+                    <td className="registered-date">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}</td>
                     <td>{user.phoneNumber}</td>
                     <td>{user.handSelection}</td>
-                    <td>{user.age}</td>
+                    <td><span className="status-pill registered">Registered</span></td>
                     <td>
                       <div className="management-actions">
                         <button className="details-button" type="button" onClick={() => setSelectedId(user.registrationId)}>View details</button>
-                        <button className="details-button" type="button" onClick={() => { setEditingId(user.registrationId); setSelectedId('') }}><Pencil size={14} /> Edit</button>
-                        <button className="delete-button" type="button" aria-label={`Delete ${user.fullName}`} onClick={() => deleteUser(user.registrationId)}><Trash2 size={15} /></button>
+                        <button className="details-button" type="button" onClick={() => { setEditingId(user.registrationId); setSelectedId('') }}>Edit</button>
+                        <button className="delete-button" type="button" onClick={() => deleteUser(user.registrationId)}>Delete</button>
                       </div>
                     </td>
                   </tr>
                 )) : (
-                  <tr><td className="empty-row" colSpan="6">{users.length ? 'No registered users match your search.' : 'No users have been registered yet.'}</td></tr>
+                  <tr><td className="empty-row" colSpan="7">{users.length ? 'No registered users match these filters.' : 'No users have been registered yet.'}</td></tr>
                 )}
               </tbody>
             </table>
           </div>
           {!users.length && (
             <div className="empty-management">
-              <UserRound size={20} />
               <p>Register a user to begin managing hand vein profiles.</p>
               <Link to="/register">Go to user registration</Link>
+            </div>
+          )}
+          {filteredUsers.length > 0 && (
+            <div className="records-pagination">
+              <span>Showing <strong>{(displayedPage - 1) * pageSize + 1}–{Math.min(displayedPage * pageSize, filteredUsers.length)}</strong> of <strong>{filteredUsers.length}</strong></span>
+              <div>
+                <button type="button" disabled={displayedPage === 1} onClick={() => setCurrentPage(displayedPage - 1)}>Previous</button>
+                <span>Page {displayedPage} of {pageCount}</span>
+                <button type="button" disabled={displayedPage === pageCount} onClick={() => setCurrentPage(displayedPage + 1)}>Next</button>
+              </div>
             </div>
           )}
         </section>
@@ -89,6 +125,8 @@ export default function UserManagement() {
               <div><dt>Age / Gender</dt><dd>{selectedUser.age} / {selectedUser.gender}</dd></div>
               <div><dt>Enrolled hand</dt><dd>{selectedUser.handSelection}</dd></div>
               <div><dt>Purpose</dt><dd>{selectedUser.enrollmentPurpose}</dd></div>
+              <div><dt>Biometric image</dt><dd>Not collected by the current API.</dd></div>
+              <div><dt>Verification status</dt><dd>Unavailable — no scanner verification endpoint.</dd></div>
             </dl>
           </section>
         )}

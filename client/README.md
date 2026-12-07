@@ -1,33 +1,32 @@
-# Hand Vein Biometric Management System
+# VEINX · Biometric Intelligence
 
-A responsive frontend-only Hand Vein dashboard built with React, Vite, Tailwind CSS v4, React Router, React Hook Form, Zod, and Lucide icons. The app includes dashboard, user registration, user management, simulated verification, and settings pages. Registered user profiles and local preferences are stored in the browser; this app does not connect to a biometric device, API, or database.
+The React/Vite frontend for the Hand Vein Management application. VEINX uses an Obsidian Noir visual system with a responsive navigation shell, editorial overview, identity archive, enrollment form, verification capability status, analytics, activity history, and account screens.
+
+The client uses the existing Express API for authentication and user records. Registration IDs are assigned by the server, and the dashboard/archive display records returned by the API. The hand-vein artwork is an inline SVG illustration; this frontend does not upload biometric images or simulate scanner matches. Verification metrics and history remain unavailable until the backend exposes those capabilities.
 
 ## Run locally
 
+From the repository root, start the API and frontend in separate terminals:
+
 ```sh
-npm install
-npm run dev
+npm run server
+npm run client
 ```
 
-Use `npm run build` for a production build and `npm run lint` to check the source.
+The frontend is served at http://localhost:5173 and proxies `/api` and `/socket.io` to the API at http://localhost:5000. Configure MongoDB and server credentials in `server/.env`; never place secrets in frontend code.
 
-## Pages
+## Checks
 
-- `/` — Hand Vein user count and recent registrations
-- `/register` — Validated hand vein user registration
-- `/users` — Search, view, and delete browser-stored registrations
-- `/verification` — Simulated pass/fail verification (no hardware connected)
-- `/settings` — Local notification and session preferences
-- Header links (`/file`, `/edit`, `/help`, `/login`, `/logout`) show short Hand Vein demo messages; authentication is not connected.
+```sh
+npm run lint
+npm run build
+```
 
-## Source structure
+## Main implementation
 
-- `src/components/layout/` — responsive navbar and router-driven sidebar
-- `src/components/dashboard/` — reusable dashboard sections and cards
-- `src/components/forms/` — validated Hand Vein registration form
-- `src/components/ui/` — local Button and Card primitives
-- `src/data/dashboardData.js` — sample dashboard data
-- `src/lib/handVeinSchema.js` — Zod registration schema
-- `src/App.jsx` — routes, shared layout, and local user persistence
-
-The shadcn/ui generator settings are in `components.json`; Tailwind v4 is wired through the Vite plugin.
+- `src/App.jsx` — routes, authentication, API data loading, and Socket.IO lifecycle
+- `src/pages/` — overview, identity archive, registration, verification, analytics, history, and settings
+- `src/components/layout/` — responsive sidebar, account header, and footer
+- `src/components/forms/` — validated profile registration/edit flow
+- `src/components/BiometricArtwork.jsx` — original inline hand-vein visual
+- `src/veinx.css` — VEINX Obsidian Noir theme and responsive layout layer

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, UserRoundPlus } from 'lucide-react'
 import { handVeinSchema } from '../../lib/handVeinSchema'
 import { Button } from '../ui/Button'
 
@@ -40,10 +39,12 @@ export default function HandVeinRegistrationForm({
     setSuccessMessage('')
     setFormMessage('')
 
-    const duplicateId = users.some(
-      (user) => user.registrationId !== initialValues?.registrationId
-        && user.registrationId.toLowerCase() === values.registrationId.toLowerCase(),
-    )
+    const duplicateId = values.registrationId
+      ? users.some(
+        (user) => user.registrationId !== initialValues?.registrationId
+          && user.registrationId.toLowerCase() === values.registrationId.toLowerCase(),
+      )
+      : false
     if (duplicateId) {
       setError('registrationId', { type: 'manual', message: 'This registration ID is already in use.' })
       return
@@ -59,9 +60,12 @@ export default function HandVeinRegistrationForm({
     }
 
     try {
-      await onRegister(values)
+      const savedUser = await onRegister(values)
       if (!isEditing) reset()
-      setSuccessMessage(`${values.fullName} was ${isEditing ? 'updated' : 'registered'} successfully.`)
+      const registrationId = savedUser?.registrationId
+      setSuccessMessage(
+        `${values.fullName} was ${isEditing ? 'updated' : 'registered'} successfully.${registrationId ? ` User ID: ${registrationId}` : ''}`,
+      )
     } catch (error) {
       setFormMessage(error.message || 'Registration could not be saved. Please try again.')
     }
@@ -70,17 +74,18 @@ export default function HandVeinRegistrationForm({
   return (
     <form className="registration-form" noValidate onSubmit={handleSubmit(submitRegistration)}>
       <div className="form-section-heading">
-        <span className="form-section-icon"><UserRoundPlus size={18} /></span>
-        <div><h2>{isEditing ? 'Edit user' : 'User details'}</h2><p>{isEditing ? 'Update the user information below.' : 'Fill in the information below.'}</p></div>
+        <div><h2>{isEditing ? 'Edit user' : 'User details'}</h2><p>{isEditing ? 'Update the user information below.' : 'Fill in the information below. Your unique user ID is assigned when saved.'}</p></div>
       </div>
 
       <div className="form-fields-grid">
         <FormField id="fullName" label="Full Name" error={errors.fullName}>
           <input id="fullName" autoComplete="name" placeholder="e.g. Alex Morgan" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'fullName-error' : undefined} {...register('fullName')} />
         </FormField>
-        <FormField id="registrationId" label="Registration ID" error={errors.registrationId}>
-          <input id="registrationId" placeholder="e.g. HV-10024" readOnly={isEditing} aria-invalid={Boolean(errors.registrationId)} aria-describedby={errors.registrationId ? 'registrationId-error' : undefined} {...register('registrationId')} />
-        </FormField>
+        {isEditing && (
+          <FormField id="registrationId" label="Registration ID" error={errors.registrationId}>
+            <input id="registrationId" readOnly aria-invalid={Boolean(errors.registrationId)} aria-describedby={errors.registrationId ? 'registrationId-error' : undefined} {...register('registrationId')} />
+          </FormField>
+        )}
         <FormField id="email" label="Email address" error={errors.email}>
           <input id="email" type="email" autoComplete="email" placeholder="name@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} {...register('email')} />
         </FormField>
@@ -112,7 +117,7 @@ export default function HandVeinRegistrationForm({
       </div>
 
       {successMessage && (
-        <p className="form-success" role="status"><CheckCircle2 size={17} />{successMessage}</p>
+        <p className="form-success" role="status">{successMessage}</p>
       )}
       {formMessage && <p className="form-alert" role="alert">{formMessage}</p>}
       <div className="form-actions">
@@ -121,7 +126,7 @@ export default function HandVeinRegistrationForm({
         ) : (
           <Button type="button" variant="secondary" onClick={() => { reset(); setSuccessMessage(''); setFormMessage('') }}>Clear form</Button>
         )}
-        <Button type="submit" variant="primary" disabled={isSubmitting}><UserRoundPlus size={15} /> {isEditing ? 'Save changes' : 'Register user'}</Button>
+        <Button type="submit" variant="primary" disabled={isSubmitting}>{isEditing ? 'Save changes' : 'Register user'}</Button>
       </div>
     </form>
   )

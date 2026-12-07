@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { io } from 'socket.io-client'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/layout/Navbar'
 import Sidebar from './components/layout/Sidebar'
@@ -10,19 +11,22 @@ import Login from './pages/Login'
 import UserManagement from './pages/UserManagement'
 import Verification from './pages/Verification'
 import Settings from './pages/Settings'
+import VerificationHistory from './pages/VerificationHistory'
+import Analytics from './pages/Analytics'
 import MenuMessage from './pages/MenuMessage'
 import TaskAttachments from './pages/TaskAttachments'
 import AiChat from './components/AiChat'
-import { authApi, usersApi } from './api'
-import './reference.css'
+import { API_BASE_URL, authApi, usersApi } from './api'
+import './App.css'
+import './veinx.css'
 
 function RequireAuth({ authStatus }) {
   const location = useLocation()
   if (authStatus === 'loading') {
-    return <main className="auth-page"><p role="status">Checking your secure session...</p></main>
+    return <main className="auth-page auth-loading-page"><p role="status">Checking your secure session…</p></main>
   }
   if (authStatus !== 'authenticated') {
-    return <Navigate to="/login" replace state={{ from: location }} />
+    return <Navigate to="/account/register" replace state={{ from: location }} />
   }
   return <Outlet />
 }
@@ -39,6 +43,8 @@ function AppLayout({
   usersError,
   isLoadingUsers,
   currentAccount,
+  connectionId,
+  connectionStatus,
   onLogout,
   onUserCreate,
   onUserUpdate,
@@ -53,6 +59,8 @@ function AppLayout({
         mobileOpen={mobileMenuOpen}
         onNavigate={() => setMobileMenuOpen(false)}
         currentAccount={currentAccount}
+        connectionStatus={connectionStatus}
+        onLogout={onLogout}
       />
       {mobileMenuOpen && (
         <button
@@ -67,9 +75,23 @@ function AppLayout({
           onOpenMenu={() => setMobileMenuOpen(true)}
           onLogout={onLogout}
           currentAccount={currentAccount}
+          connectionId={connectionId}
+          connectionStatus={connectionStatus}
         />
         {usersError && <p className="storage-warning" role="alert">{usersError}</p>}
-        <Outlet context={{ users, searchQuery, setSearchQuery, isLoadingUsers, onUserCreate, onUserUpdate, onUserDelete }} />
+        <Outlet context={{
+          users,
+          usersError,
+          searchQuery,
+          setSearchQuery,
+          isLoadingUsers,
+          currentAccount,
+          connectionId,
+          connectionStatus,
+          onUserCreate,
+          onUserUpdate,
+          onUserDelete,
+        }} />
         <Footer />
       </div>
     </div>
@@ -83,10 +105,44 @@ function App() {
   const [authStatus, setAuthStatus] = useState('loading')
   const [currentAccount, setCurrentAccount] = useState(null)
   const [authError, setAuthError] = useState('')
+  const [connectionId, setConnectionId] = useState('')
+  const [connectionStatus, setConnectionStatus] = useState('connecting')
   const isLoadingUsers = authStatus === 'authenticated' && userLoadStatus === 'loading'
 
   useEffect(() => {
-    document.title = 'Hand Vein Biometric Management System'
+    document.title = 'VEINX | Biometric Intelligence'
+  }, [])
+
+  useEffect(() => {
+    const socket = io(API_BASE_URL || window.location.origin, { withCredentials: true })
+
+    function handleConnect() {
+      setConnectionId(socket.id)
+      setConnectionStatus('connected')
+      console.info(`Connected to server with ID: ${socket.id}`)
+    }
+
+    function handleDisconnect() {
+      setConnectionId('')
+      setConnectionStatus('disconnected')
+    }
+
+    function handleConnectError(error) {
+      setConnectionId('')
+      setConnectionStatus('disconnected')
+      console.error('Unable to connect to the Hand Vein realtime server.', error)
+    }
+
+    socket.on('connect', handleConnect)
+    socket.on('disconnect', handleDisconnect)
+    socket.on('connect_error', handleConnectError)
+
+    return () => {
+      socket.off('connect', handleConnect)
+      socket.off('disconnect', handleDisconnect)
+      socket.off('connect_error', handleConnectError)
+      socket.disconnect()
+    }
   }, [])
 
   useEffect(() => {
@@ -186,7 +242,12 @@ function App() {
         path="/login"
         element={authStatus === 'authenticated'
           ? <Navigate to="/" replace />
-          : <Login onLogin={onLogin} authError={authError} />}
+          : <Login
+            onLogin={onLogin}
+            authError={authError}
+            connectionId={connectionId}
+            connectionStatus={connectionStatus}
+          />}
       />
       <Route
         path="/account/register"
@@ -202,6 +263,8 @@ function App() {
               usersError={usersError}
               isLoadingUsers={isLoadingUsers}
               currentAccount={currentAccount}
+              connectionId={connectionId}
+              connectionStatus={connectionStatus}
               onLogout={onLogout}
               onUserCreate={onUserCreate}
               onUserUpdate={onUserUpdate}
@@ -221,11 +284,13 @@ function App() {
             </RequireRole>
           )} />
           <Route path="verification" element={<Verification />} />
+          <Route path="history" element={<VerificationHistory />} />
+          <Route path="analytics" element={<Analytics />} />
           <Route path="settings" element={<Settings />} />
           <Route path="file" element={<TaskAttachments />} />
           <Route path="ai" element={<AiChat />} />
           <Route path="edit" element={<MenuMessage title="Edit Management" message="Use User Management to review or remove registered Hand Vein profiles." />} />
-          <Route path="help" element={<MenuMessage title="Help" message="Register a user, manage profiles, or try a simulated verification." />} />
+          <Route path="help" element={<MenuMessage title="Help" message="Register a user, manage profiles, or review scanner availability. Biometric matching requires a connected scanner and backend verification service." />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

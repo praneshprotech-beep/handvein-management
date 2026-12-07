@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Bot, Send, Sparkles } from 'lucide-react'
 import { aiApi, api } from '../api'
 
 export default function AiChat() {
@@ -65,7 +64,6 @@ export default function AiChat() {
       <div className="dashboard-content feature-page ai-assistant">
         <div className="page-heading">
           <div>
-            <span className="eyebrow"><span className="eyebrow-line" /> AI WORKSPACE</span>
             <h1>AI Assistant</h1>
             <p>Ask a question or create a concise summary of a task.</p>
           </div>
@@ -76,7 +74,6 @@ export default function AiChat() {
         <div className="ai-assistant-grid">
           <section className="card ai-panel" aria-labelledby="ai-chat-title">
             <div className="ai-panel-heading">
-              <span className="ai-icon"><Bot size={19} /></span>
               <div>
                 <h2 id="ai-chat-title">Chat</h2>
                 <p>AI requests are limited to 5 per minute.</p>
@@ -96,14 +93,13 @@ export default function AiChat() {
                 required
               />
               <button className="button button-primary" type="submit" disabled={isSending || !message.trim()}>
-                <Send size={15} /> {isSending ? 'Thinking...' : 'Send'}
+                {isSending ? 'Thinking...' : 'Send'}
               </button>
             </form>
           </section>
 
           <section className="card ai-panel" aria-labelledby="ai-summary-title">
             <div className="ai-panel-heading">
-              <span className="ai-icon"><Sparkles size={19} /></span>
               <div>
                 <h2 id="ai-summary-title">Task auto-summarizer</h2>
                 <p>Only task text is sent to Gemini; attachments and profiles are excluded.</p>
@@ -126,7 +122,7 @@ export default function AiChat() {
                 ))}
               </select>
               <button className="button button-primary" type="submit" disabled={isSummarizing || !selectedTaskId}>
-                <Sparkles size={15} /> {isSummarizing ? 'Summarizing...' : 'Summarize task'}
+                {isSummarizing ? 'Summarizing...' : 'Summarize task'}
               </button>
             </form>
             <div className="ai-answer" aria-live="polite">

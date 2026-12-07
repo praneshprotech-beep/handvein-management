@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL
+export const API_BASE_URL = import.meta.env.VITE_API_URL
   || (import.meta.env.DEV ? '' : 'http://localhost:5000')
 const allowedDomains = new Set([
   'http://localhost:5000',
@@ -27,15 +27,17 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     error.status = error.response?.status
-    const message = (error.response?.status === 502 ? 'The Hand Vein API is currently unavailable.' : null)
-      || error.response?.data?.message
+    const message = error.response?.data?.message
+      || (error.response?.status === 502 ? 'The Hand Vein API is currently unavailable.' : null)
       || (error.code === 'ECONNABORTED' ? 'The server took too long to respond.' : null)
       || (error.code === 'ERR_NETWORK' ? 'Unable to reach the Hand Vein API.' : null)
       || (error.response?.status >= 500 ? 'The Hand Vein API is currently unavailable.' : null)
       || error.message
       || 'An unexpected API error occurred.'
 
-    return Promise.reject(new Error(message))
+    const apiError = new Error(message)
+    apiError.status = error.response?.status
+    return Promise.reject(apiError)
   },
 )
 

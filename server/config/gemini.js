@@ -1,4 +1,4 @@
-const defaultModel = 'gemini-2.5-flash'
+const defaultModel = 'gemini-3.5-flash-lite'
 
 export async function generateContent(prompt) {
   const apiKey = process.env.GEMINI_API_KEY
@@ -36,9 +36,17 @@ export async function generateContent(prompt) {
   }
 
   if (!response.ok) {
-    const error = new Error('The AI provider could not complete the request.')
+    const messages = {
+      400: 'Gemini rejected the request. Check the configured model and request format.',
+      401: 'Gemini rejected the API key. Check GEMINI_API_KEY in server/.env.',
+      403: 'Gemini denied access. Check the API key permissions and project access.',
+      404: 'The configured Gemini model is unavailable. Update GEMINI_MODEL.',
+      429: 'Gemini quota or rate limit reached. Check the project quota and try again later.',
+    }
+    const error = new Error(messages[response.status] || `Gemini request failed with HTTP ${response.status}.`)
     error.status = 502
     error.code = 'AI_PROVIDER_ERROR'
+    error.providerStatus = response.status
     throw error
   }
 

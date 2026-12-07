@@ -53,3 +53,28 @@ test('reports missing AI configuration as a 503 configuration error', (context) 
   assert.equal(statusCode, 503)
   assert.equal(responseBody.message, error.message)
 })
+
+test('returns actionable Gemini provider errors instead of a generic server error', (context) => {
+  context.mock.method(console, 'error', () => {})
+  const error = new Error('Gemini denied access. Check the API key permissions and project access.')
+  error.status = 502
+  error.code = 'AI_PROVIDER_ERROR'
+
+  let statusCode
+  let responseBody
+  const response = {
+    status(code) {
+      statusCode = code
+      return this
+    },
+    json(body) {
+      responseBody = body
+      return this
+    },
+  }
+
+  errorHandler(error, {}, response, () => {})
+
+  assert.equal(statusCode, 502)
+  assert.equal(responseBody.message, error.message)
+})

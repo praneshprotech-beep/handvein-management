@@ -1,63 +1,41 @@
-import { useState } from 'react'
-import { BadgeCheck, Fingerprint, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
-import { Button } from '../components/ui/Button'
+import BiometricArtwork from '../components/BiometricArtwork'
 
 export default function Verification() {
-  const { users } = useOutletContext()
-  const [selectedId, setSelectedId] = useState('')
-  const [result, setResult] = useState(null)
-  const selectedUser = users.find((user) => user.registrationId === selectedId)
-
-  function runSimulation(event) {
-    event.preventDefault()
-    if (!selectedUser) return
-    setResult({
-      success: Math.random() >= 0.25,
-      name: selectedUser.fullName,
-      time: new Date().toLocaleTimeString(),
-    })
-  }
+  const { users, currentAccount, connectionId, connectionStatus } = useOutletContext()
 
   return (
     <main className="dashboard-main">
       <div className="dashboard-content feature-page">
-        <div className="page-heading">
-          <div><span className="eyebrow"><span className="eyebrow-line" /> IDENTITY CHECK</span><h1>Hand Vein Verification</h1><p>Choose a user and run a test.</p></div>
+        <div className="page-heading page-heading-row">
+          <div><h1>Verification</h1><p>Scanner and matching capabilities are shown only when backed by the connected system.</p></div>
+          <Link className="button button-secondary" to="/history">Activity history</Link>
         </div>
-        <div className="verification-layout">
-          <section className="card verification-card">
-            <div className="verification-icon"><Fingerprint size={27} /></div>
-            <h2>Verification test</h2>
-            <p className="verification-intro">This is a demo. It does not scan a real hand.</p>
-            {users.length ? (
-              <form className="verification-form" onSubmit={runSimulation}>
-                <label htmlFor="verification-user">Choose a user</label>
-                <select id="verification-user" value={selectedId} onChange={(event) => { setSelectedId(event.target.value); setResult(null) }} required>
-                  <option value="">Choose a user...</option>
-                  {users.map((user) => <option key={user.registrationId} value={user.registrationId}>{user.fullName} · {user.registrationId}</option>)}
-                </select>
-                <Button type="submit" variant="primary" disabled={!selectedUser}><Fingerprint size={16} /> Run test</Button>
-              </form>
-            ) : (
-              <div className="verification-empty"><p>Register a user before running a test.</p><Link to="/register">Register a user</Link></div>
-            )}
-          </section>
-          <section className="card verification-result-card" aria-live="polite">
-            <div className="panel-heading"><div><h2>Test result</h2><p>Latest test</p></div></div>
-            {result ? (
-              <div className={`verification-result ${result.success ? 'is-success' : 'is-failed'}`}>
-                {result.success ? <ShieldCheck size={30} /> : <ShieldAlert size={30} />}
-                <strong>{result.success ? 'Test passed' : 'Test failed'}</strong>
-                <span>{result.name}</span>
-                <small>{result.time} · Demo only</small>
+
+        <section className="verification-console">
+          <div className="verification-console-main">
+            <div className="verification-console-copy">
+              <h2>System status</h2>
+              <p>The current backend does not configure a hand-vein scanner or a biometric matching endpoint.</p>
+              <div className="scanner-status-line">
+                <span><strong>Biometric scanner</strong><small>Not connected</small></span>
+                <span className="status-pill pending">Unavailable</span>
               </div>
-            ) : (
-              <div className="verification-placeholder"><BadgeCheck size={28} /><p>Choose a user and run a test.</p></div>
-            )}
-          </section>
-        </div>
-        <p className="simulation-disclaimer"><ShieldAlert size={15} /> This test is only a demo. It does not verify identity.</p>
+              <div className="scanner-status-line">
+                <span><strong>Realtime server</strong><small>{connectionStatus === 'connected' ? `Connected · ${connectionId}` : 'Connection not established'}</small></span>
+                <span className={`status-pill ${connectionStatus === 'connected' ? 'success' : 'pending'}`}>{connectionStatus === 'connected' ? 'Online' : 'Offline'}</span>
+              </div>
+              <Link className="button button-primary" to={currentAccount?.role === 'admin' ? '/users' : '/'}>{currentAccount?.role === 'admin' ? `View ${users.length} registered profiles` : 'Return to dashboard'}</Link>
+            </div>
+            <BiometricArtwork />
+          </div>
+          <div className="verification-notice" role="status">
+            <div>
+              <strong>No verification was performed</strong>
+              <p>The current backend stores user registration details only. It does not accept scan images, calculate a match or confidence score, or save verification attempts. This page will not simulate biometric results.</p>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   )

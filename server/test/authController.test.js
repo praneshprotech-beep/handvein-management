@@ -66,6 +66,7 @@ test('registers an account and logs in with an HttpOnly JWT cookie', async () =>
     assert.equal('token' in loginResponse.body, false)
     assert.equal(loginResponse.cookieData.name, 'token')
     assert.equal(loginResponse.cookieData.options.httpOnly, true)
+    assert.equal('maxAge' in loginResponse.cookieData.options, false)
     assert.equal(verifyAuthToken(loginResponse.cookieData.value).sub, 'account-456')
   } finally {
     Account.create = originalCreate

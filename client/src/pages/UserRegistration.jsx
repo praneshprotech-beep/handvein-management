@@ -1,4 +1,5 @@
 import { useOutletContext } from 'react-router-dom'
+import BiometricArtwork from '../components/BiometricArtwork'
 import HandVeinRegistrationForm from '../components/forms/HandVeinRegistrationForm'
 
 export default function UserRegistration() {
@@ -8,21 +9,29 @@ export default function UserRegistration() {
     const user = {
       ...values,
       email: values.email.toLowerCase(),
-      registrationId: values.registrationId.toUpperCase(),
       createdAt: new Date().toISOString(),
     }
-    await onUserCreate(user)
-    return true
+    return onUserCreate(user)
   }
 
   return (
     <main className="dashboard-main">
       <div className="dashboard-content feature-page">
-        <div className="page-heading">
-          <div><span className="eyebrow"><span className="eyebrow-line" /> USER ENROLLMENT</span><h1>User Registration</h1><p>Enter the user's details to register them.</p></div>
+        <div className="page-heading page-heading-row">
+          <div><h1>New registration</h1><p>Create a database-backed identity profile for hand-vein enrollment.</p></div>
         </div>
-        <section className="card feature-card">
-          <HandVeinRegistrationForm users={users} onRegister={registerUser} />
+        <section className="enrollment-layout">
+          <aside className="enrollment-aside">
+            <BiometricArtwork />
+            <div className="enrollment-aside-copy">
+              <h2>Enrollment profile</h2>
+              <p>This enrollment stores the user's contact details and selected hand. A scanner image is not collected by the current API.</p>
+            </div>
+            <div className="enrollment-security-note">Profile data is validated before it is saved.</div>
+          </aside>
+          <section className="card feature-card">
+            <HandVeinRegistrationForm users={users} onRegister={registerUser} />
+          </section>
         </section>
       </div>
     </main>

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
 import { api } from '../api'
 
 export default function TaskAttachments() {
@@ -39,7 +38,6 @@ export default function TaskAttachments() {
       <div className="dashboard-content feature-page">
         <div className="page-heading page-heading-row">
           <div>
-            <span className="eyebrow"><span className="eyebrow-line" /> TASK FILES</span>
             <h1>Task Attachments</h1>
             <p>Images uploaded to tasks are listed here.</p>
           </div>
@@ -53,7 +51,7 @@ export default function TaskAttachments() {
             }}
             disabled={isLoading}
           >
-            <RefreshCw size={15} /> Refresh
+            Refresh
           </button>
         </div>
 

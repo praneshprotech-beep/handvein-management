@@ -1,6 +1,25 @@
 import mongoose from 'mongoose'
 import User from '../models/User.js'
 
+export async function generateRegistrationId() {
+  const users = await User.find(
+    { registrationId: /^[A-Z0-9-]*[0-9]+$/ },
+    { registrationId: 1 },
+  ).lean()
+
+  let highestId = 10032
+  for (const user of users) {
+    const match = String(user.registrationId).match(/(\d+)$/)
+    if (match) highestId = Math.max(highestId, Number(match[1]))
+  }
+
+  let nextId = highestId + 1
+  while (await User.findOne({ registrationId: String(nextId) })) {
+    nextId += 1
+  }
+  return String(nextId)
+}
+
 async function findUser(identifier) {
   const user = await User.findOne({ registrationId: identifier })
   if (user || !mongoose.isValidObjectId(identifier)) return user
@@ -19,7 +38,12 @@ export async function getUser(request, response) {
 }
 
 export async function createUser(request, response) {
-  const user = await User.create(request.body)
+  const fields = { ...request.body }
+  const suppliedId = typeof fields.registrationId === 'string'
+    ? fields.registrationId.trim().toUpperCase()
+    : ''
+  fields.registrationId = suppliedId || await generateRegistrationId()
+  const user = await User.create(fields)
   response.status(201).json(user)
 }
 
