@@ -69,7 +69,7 @@ export default function UserManagement() {
           </div>
           <div className="table-scroll">
             <table className="users-table management-table">
-            <thead><tr><th>Name</th><th>Registered</th><th>Phone</th><th>Hand</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Name</th><th>Registered</th><th>Phone</th><th>Hand</th><th>Verification</th><th>Actions</th></tr></thead>
               <tbody>
                 {pageUsers.length ? pageUsers.map((user) => (
                   <tr key={user.registrationId} className={selectedId === user.registrationId ? 'is-selected' : undefined}>
@@ -77,7 +77,7 @@ export default function UserManagement() {
                     <td className="registered-date">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}</td>
                     <td>{user.phoneNumber}</td>
                     <td>{user.handSelection}</td>
-                    <td><span className="status-pill registered">Registered</span></td>
+                    <td><span className={`status-pill ${user.verificationStatus === 'Verified' ? 'success' : user.verificationStatus === 'Rejected' ? 'failed' : 'pending'}`}>{user.verificationStatus || 'Pending'}</span></td>
                     <td>
                       <div className="management-actions">
                         <button className="details-button" type="button" onClick={() => setSelectedId(user.registrationId)}>View details</button>
@@ -124,7 +124,7 @@ export default function UserManagement() {
               <div><dt>Enrolled hand</dt><dd>{selectedUser.handSelection}</dd></div>
               <div><dt>Purpose</dt><dd>{selectedUser.enrollmentPurpose}</dd></div>
               <div><dt>Biometric image</dt><dd>Not collected by the current API.</dd></div>
-              <div><dt>Verification status</dt><dd>Unavailable — no scanner verification endpoint.</dd></div>
+              <div><dt>Verification status</dt><dd>{selectedUser.verificationStatus || 'Pending'} — manual review status; no scanner verification is performed.</dd></div>
             </dl>
           </section>
         )}

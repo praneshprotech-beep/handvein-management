@@ -11,6 +11,6 @@ export const handVeinSchema = z.object({
     }, 'Phone number must contain 7 to 15 digits.'),
   age: z.number().int('Age must be a whole number.').min(1, 'Age must be at least 1.').max(120, 'Age must be 120 or younger.'),
   gender: z.string().min(1, 'Select a gender.'),
-  handSelection: z.string().min(1, 'Select a hand.'),
+  handSelection: z.enum(['Left', 'Right', 'Both'], 'Select a hand.'),
   enrollmentPurpose: z.string().trim().min(3, 'Enter an enrollment purpose.').max(300, 'Purpose must be 300 characters or fewer.'),
 })

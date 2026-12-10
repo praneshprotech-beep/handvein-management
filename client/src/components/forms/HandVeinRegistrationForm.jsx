@@ -90,6 +90,7 @@ export default function HandVeinRegistrationForm({
             <option value="" disabled>Select a hand</option>
             <option value="Left">Left hand</option>
             <option value="Right">Right hand</option>
+            <option value="Both">Both hands</option>
           </select>
         </FormField>
         <FormField id="enrollmentPurpose" label="Enrollment purpose" error={errors.enrollmentPurpose}>

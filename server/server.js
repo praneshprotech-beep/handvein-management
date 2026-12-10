@@ -25,6 +25,7 @@ async function startServer() {
       credentials: true,
     },
   })
+  app.set('io', io)
 
   io.on('connection', (socket) => {
     socket.on('disconnect', (reason) => {

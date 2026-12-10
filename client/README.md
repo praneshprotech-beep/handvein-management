@@ -2,7 +2,7 @@
 
 The React/Vite frontend for the Hand Vein Management application. VEINX uses an Obsidian Noir visual system with a responsive navigation shell, editorial overview, identity archive, enrollment form, verification capability status, analytics, activity history, and account screens.
 
-The client uses the existing Express API for authentication and user records. The API assigns internal record references, which are not displayed in the interface. The hand-vein artwork is an inline SVG illustration; this frontend does not upload biometric images or simulate scanner matches. Verification metrics and history remain unavailable until the backend exposes those capabilities.
+The client uses the existing authenticated Express API for user records and activity history. The API assigns internal record references, which are not displayed in the interface except for generated user IDs in activity history. Socket.IO signals profile changes so connected clients refresh dashboard data. The hand-vein artwork is an inline SVG illustration; this frontend does not upload biometric images or simulate scanner matches. The Verification Lab can update manual review status but does not perform biometric verification.
 
 ## Run locally
 

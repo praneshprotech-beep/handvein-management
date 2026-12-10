@@ -6,11 +6,7 @@ export default function UserRegistration() {
   const { users, onUserCreate } = useOutletContext()
 
   async function registerUser(values) {
-    const user = {
-      ...values,
-      email: values.email.toLowerCase(),
-      createdAt: new Date().toISOString(),
-    }
+    const user = { ...values, email: values.email.toLowerCase() }
     return onUserCreate(user)
   }
 

@@ -45,9 +45,9 @@ During local development, the frontend connects directly to the API configured b
 
 ## API
 
-Most API endpoints use JSON request and response bodies; task attachment uploads use `multipart/form-data`. User records are stored in MongoDB and retain the hand-vein registration fields used by the dashboard. The API assigns internal record references when profiles are created; these references are not displayed in the UI. The registration and User Management pages use Axios for create, read, update, and delete operations; user input is validated and normalized by both the form and MongoDB schema. To connect Atlas, set `MONGODB_URI` in `server/.env` to your cluster connection string. Keep this file private and never commit database credentials.
+Most API endpoints use JSON request and response bodies; task attachment uploads use `multipart/form-data`. User profiles and their verification status are stored in MongoDB. User create, edit, delete, and status changes are recorded in the authenticated activity-history endpoint. Socket.IO broadcasts a non-sensitive change event so connected clients refresh profiles and history without reloading. The API assigns internal record references when profiles are created; these references are not displayed in the UI except for the generated user ID in activity history. To connect Atlas, set `MONGODB_URI` in `server/.env` to your cluster connection string. Keep this file private and never commit database credentials.
 
-The current backend stores profile details but does not connect to a hand-vein scanner, process biometric images, calculate verification matches, or persist verification attempts. The Verification, History, and Analytics screens clearly indicate when those metrics are unavailable rather than showing simulated biometric results.
+The current backend does not connect to a hand-vein scanner, process or store biometric images, calculate verification matches, or persist scan attempts. The Verification Lab lets an administrator update a profile's manual review status; it does not claim that a biometric scan was performed. The UI clearly distinguishes this status from unavailable scanner metrics.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
@@ -59,6 +59,8 @@ The current backend stores profile details but does not connect to a hand-vein s
 | GET | `/api/auth/me` | Return the signed-in account |
 | GET, POST | `/api/users` | List hand-vein users (login); create (admin) |
 | GET, PUT, PATCH, DELETE | `/api/users/:id` | Read (login); update or delete (admin) |
+| PATCH | `/api/users/:id/verification` | Update a profile's manual review status (admin) |
+| GET | `/api/users/activities` | List recent registration, profile, and status changes (login) |
 | GET, POST | `/api/tasks` | List (login); create (admin) |
 | GET, PUT, PATCH, DELETE | `/api/tasks/:id` | Read (login); update or delete (admin) |
 | POST | `/api/tasks/:id/attachments` | Upload up to 5 task images (admin; 5 MB each) |

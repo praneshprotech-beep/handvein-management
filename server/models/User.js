@@ -58,7 +58,13 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
-    enum: ['Left', 'Right'],
+    enum: ['Left', 'Right', 'Both'],
+  },
+  verificationStatus: {
+    type: String,
+    required: true,
+    enum: ['Pending', 'Verified', 'Rejected'],
+    default: 'Pending',
   },
   enrollmentPurpose: {
     type: String,
@@ -67,7 +73,16 @@ const userSchema = new mongoose.Schema({
     minlength: 3,
     maxlength: 300,
   },
-}, { timestamps: true })
+}, {
+  timestamps: true,
+  toJSON: {
+    transform(_document, record) {
+      delete record._id
+      delete record.__v
+      return record
+    },
+  },
+})
 
 const User = mongoose.model('User', userSchema)
 

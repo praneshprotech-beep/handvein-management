@@ -48,6 +48,8 @@ function AppLayout({
   onUserCreate,
   onUserUpdate,
   onUserDelete,
+  onVerificationStatusChange,
+  recordsRevision,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -88,6 +90,8 @@ function AppLayout({
           onUserCreate,
           onUserUpdate,
           onUserDelete,
+          onVerificationStatusChange,
+          recordsRevision,
         }} />
         <Footer />
       </div>
@@ -103,6 +107,7 @@ function App() {
   const [currentAccount, setCurrentAccount] = useState(null)
   const [authError, setAuthError] = useState('')
   const [connectionStatus, setConnectionStatus] = useState('connecting')
+  const [recordsRevision, setRecordsRevision] = useState(0)
   const isLoadingUsers = authStatus === 'authenticated' && userLoadStatus === 'loading'
 
   useEffect(() => {
@@ -114,10 +119,15 @@ function App() {
 
     function handleConnect() {
       setConnectionStatus('connected')
+      setRecordsRevision((revision) => revision + 1)
     }
 
     function handleDisconnect() {
       setConnectionStatus('disconnected')
+    }
+
+    function handleRecordsChanged() {
+      setRecordsRevision((revision) => revision + 1)
     }
 
     function handleConnectError() {
@@ -128,11 +138,13 @@ function App() {
     socket.on('connect', handleConnect)
     socket.on('disconnect', handleDisconnect)
     socket.on('connect_error', handleConnectError)
+    socket.on('records:changed', handleRecordsChanged)
 
     return () => {
       socket.off('connect', handleConnect)
       socket.off('disconnect', handleDisconnect)
       socket.off('connect_error', handleConnectError)
+      socket.off('records:changed', handleRecordsChanged)
       socket.disconnect()
     }
   }, [])
@@ -180,7 +192,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [authStatus])
+  }, [authStatus, recordsRevision])
 
   function onUsersChange(nextUsers) {
     setUsers(nextUsers)
@@ -207,6 +219,15 @@ function App() {
     await usersApi.remove(registrationId)
     const nextUsers = users.filter((user) => user.registrationId !== registrationId)
     onUsersChange(nextUsers)
+  }
+
+  async function onVerificationStatusChange(registrationId, verificationStatus) {
+    const { data } = await usersApi.setVerificationStatus(registrationId, verificationStatus)
+    const nextUsers = users.map((user) => (
+      user.registrationId === registrationId ? data : user
+    ))
+    onUsersChange(nextUsers)
+    return data
   }
 
   async function onLogin(credentials) {
@@ -259,6 +280,8 @@ function App() {
               onUserCreate={onUserCreate}
               onUserUpdate={onUserUpdate}
               onUserDelete={onUserDelete}
+              onVerificationStatusChange={onVerificationStatusChange}
+              recordsRevision={recordsRevision}
             />
           )}
         >

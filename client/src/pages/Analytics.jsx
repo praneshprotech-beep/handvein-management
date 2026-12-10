@@ -21,8 +21,8 @@ export default function Analytics() {
   }, [users])
   const maxMonthly = Math.max(1, ...monthly.map(({ count }) => count))
   const withDates = users.filter((user) => user.createdAt && !Number.isNaN(new Date(user.createdAt).getTime())).length
-  const leftHand = users.filter((user) => user.handSelection === 'Left').length
-  const rightHand = users.filter((user) => user.handSelection === 'Right').length
+  const leftHand = users.filter((user) => user.handSelection === 'Left' || user.handSelection === 'Both').length
+  const rightHand = users.filter((user) => user.handSelection === 'Right' || user.handSelection === 'Both').length
 
   return (
     <main className="dashboard-main">

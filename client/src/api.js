@@ -48,7 +48,12 @@ export const usersApi = {
   list: () => api.get('/api/users'),
   create: (user) => api.post('/api/users', user),
   update: (registrationId, updates) => api.put(`/api/users/${encodeURIComponent(registrationId)}`, updates),
+  setVerificationStatus: (registrationId, verificationStatus) => api.patch(
+    `/api/users/${encodeURIComponent(registrationId)}/verification`,
+    { verificationStatus },
+  ),
   remove: (registrationId) => api.delete(`/api/users/${encodeURIComponent(registrationId)}`),
+  activities: () => api.get('/api/users/activities'),
 }
 
 export const aiApi = {

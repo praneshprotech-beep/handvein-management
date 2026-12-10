@@ -56,7 +56,13 @@ export default function Dashboard() {
   }, [users])
 
   const maxWeekly = Math.max(1, ...weeklyRegistrations.map(({ count }) => count))
-  const activeHandCount = users.filter((user) => user.handSelection === 'Left' || user.handSelection === 'Right').length
+  const handCounts = {
+    left: users.filter((user) => user.handSelection === 'Left' || user.handSelection === 'Both').length,
+    right: users.filter((user) => user.handSelection === 'Right' || user.handSelection === 'Both').length,
+    both: users.filter((user) => user.handSelection === 'Both').length,
+  }
+  const verifiedCount = users.filter((user) => user.verificationStatus === 'Verified').length
+  const pendingCount = users.filter((user) => user.verificationStatus === 'Pending').length
 
   return (
     <main className="dashboard-main">
@@ -91,13 +97,16 @@ export default function Dashboard() {
           </article>
           <div className="overview-rail">
             <article className="overview-rail-item">
-              <div><span>Hand selected</span><strong>{isLoadingUsers || usersError ? '—' : `${activeHandCount} / ${users.length}`}</strong><small>Left or right hand in user profiles</small></div>
+              <div><span>Hand selected</span><strong>{isLoadingUsers || usersError ? '—' : `${handCounts.left} left · ${handCounts.right} right`}</strong><small>{handCounts.both} profiles include both hands</small></div>
             </article>
             <article className="overview-rail-item">
               <div><span>Registered this month</span><strong>{isLoadingUsers || usersError ? '—' : thisMonth}</strong><small>Based on saved profile dates</small></div>
             </article>
             <article className="overview-rail-item">
               <div><span>Realtime connection</span><strong>{connectionStatus === 'connected' ? 'Online' : connectionStatus === 'connecting' ? 'Connecting' : 'Offline'}</strong></div>
+            </article>
+            <article className="overview-rail-item">
+              <div><span>Verification status</span><strong>{isLoadingUsers || usersError ? '—' : `${verifiedCount} verified · ${pendingCount} pending`}</strong><small>Stored profile status</small></div>
             </article>
           </div>
         </section>
@@ -124,7 +133,7 @@ export default function Dashboard() {
                       <td><div className="table-user"><span className={`user-avatar ${['blue', 'violet', 'green', 'coral'][index % 4]}`}>{initials(user.fullName)}</span><span><strong>{user.fullName}</strong><small>{user.email}</small></span></div></td>
                       <td className="registered-date">{formatDate(user.createdAt)}</td>
                       <td>{user.handSelection || '—'}</td>
-                      <td><span className="status-pill registered"><span />Registered</span></td>
+                      <td><span className={`status-pill ${user.verificationStatus === 'Verified' ? 'success' : user.verificationStatus === 'Rejected' ? 'failed' : 'pending'}`}><span />{user.verificationStatus || 'Pending'}</span></td>
                     </tr>
                   ))}
                   {!recentUsers.length && (
@@ -165,7 +174,7 @@ export default function Dashboard() {
           <section className="card capability-card">
             <div className="panel-heading"><div><h2>Verification analytics</h2><p>Available system data</p></div></div>
             <div className="capability-note">
-              <div><strong>No verification history is available</strong><p>This backend currently has no scanner-matching or persisted verification-attempt endpoint. No success or failure counts are fabricated.</p></div>
+              <div><strong>{verifiedCount} verified · {pendingCount} pending</strong><p>Profile statuses are stored in the database. Biometric matching still requires a connected scanner and verification service.</p></div>
             </div>
             <Link className="text-link capability-link" to="/history">View activity history</Link>
           </section>
