@@ -10,7 +10,7 @@ import authenticate from './middleware/authenticate.js'
 import errorHandler from './middleware/errorHandler.js'
 import requireJsonObject from './middleware/requireJsonObject.js'
 import aiRouter from './routes/aiRouter.js'
-import { getAllowedOrigins } from './config/allowedOrigins.js'
+import { isAllowedOrigin } from './config/allowedOrigins.js'
 
 const app = express()
 console.log("MY HAND VEIN APP.JS IS RUNNING")
@@ -20,7 +20,7 @@ app.use(helmet())
 app.use(cors({
   credentials: true,
   origin(origin, callback) {
-    if (!origin || getAllowedOrigins().has(origin)) {
+    if (!origin || isAllowedOrigin(origin)) {
       return callback(null, true)
     }
     const error = new Error('Request blocked by API domain allowlist.')

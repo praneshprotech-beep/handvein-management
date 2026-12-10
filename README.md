@@ -39,7 +39,7 @@ During local development, the frontend connects directly to the API configured b
 
 - Deploy `client/` to Vercel. Set `VITE_API_URL` to the public Render API URL (for example, `https://<your-service>.onrender.com`) in the Vercel project environment variables, then redeploy.
 - Deploy `server/` as a Render Web Service with build command `npm install` and start command `npm start`.
-- Set the server environment variables in Render: `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URLS` (the exact Vercel site origin; comma-separate any additional allowed origins), and any optional integration credentials. Set `NODE_ENV=production`. Render provides `PORT`.
+- Set the server environment variables in Render: `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URLS` (the exact Vercel site origin; comma-separate any additional allowed origins). To allow this team's Vercel previews, add `https://handvein-management-*-pranesh-raj.vercel.app`. Wildcard entries are HTTPS-only and should be restricted to your project and team. Set `NODE_ENV=production`. Render provides `PORT`.
 - The frontend and backend use separate origins in this setup. Production auth cookies are therefore `Secure` and `SameSite=None`; the browser requires HTTPS for them.
 - Do not put backend secrets in Vercel variables prefixed with `VITE_`; Vite embeds those values in public browser code.
 

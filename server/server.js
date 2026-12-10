@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { Server as SocketServer } from 'socket.io'
 import app from './app.js'
 import { connectDatabase } from './config/database.js'
-import { getAllowedOrigins } from './config/allowedOrigins.js'
+import { isAllowedOrigin } from './config/allowedOrigins.js'
 
 dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '.env') })
 
@@ -17,7 +17,7 @@ async function startServer() {
   const io = new SocketServer(httpServer, {
     cors: {
       origin(origin, callback) {
-        if (!origin || getAllowedOrigins().has(origin)) {
+        if (!origin || isAllowedOrigin(origin)) {
           return callback(null, true)
         }
         callback(new Error('Request blocked by API domain allowlist.'))
