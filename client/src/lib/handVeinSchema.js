@@ -2,10 +2,6 @@ import { z } from 'zod'
 
 export const handVeinSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter the user’s full name.').max(100, 'Name must be 100 characters or fewer.'),
-  registrationId: z.union([
-    z.string().trim().min(2, 'Enter a registration ID.').max(40, 'Registration ID must be 40 characters or fewer.').regex(/^[A-Za-z0-9-]+$/, 'Use letters, numbers, and hyphens only.'),
-    z.literal(''),
-  ]).optional(),
   email: z.string().trim().email('Enter a valid email address.').max(254, 'Email address is too long.'),
   phoneNumber: z.string().trim().min(1, 'Enter a phone number.').max(20, 'Phone number is too long.')
     .regex(/^\+?[0-9\s().-]+$/, 'Enter a valid phone number.')

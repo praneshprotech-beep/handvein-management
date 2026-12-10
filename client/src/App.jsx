@@ -43,7 +43,6 @@ function AppLayout({
   usersError,
   isLoadingUsers,
   currentAccount,
-  connectionId,
   connectionStatus,
   onLogout,
   onUserCreate,
@@ -75,7 +74,6 @@ function AppLayout({
           onOpenMenu={() => setMobileMenuOpen(true)}
           onLogout={onLogout}
           currentAccount={currentAccount}
-          connectionId={connectionId}
           connectionStatus={connectionStatus}
         />
         {usersError && <p className="storage-warning" role="alert">{usersError}</p>}
@@ -86,7 +84,6 @@ function AppLayout({
           setSearchQuery,
           isLoadingUsers,
           currentAccount,
-          connectionId,
           connectionStatus,
           onUserCreate,
           onUserUpdate,
@@ -105,7 +102,6 @@ function App() {
   const [authStatus, setAuthStatus] = useState('loading')
   const [currentAccount, setCurrentAccount] = useState(null)
   const [authError, setAuthError] = useState('')
-  const [connectionId, setConnectionId] = useState('')
   const [connectionStatus, setConnectionStatus] = useState('connecting')
   const isLoadingUsers = authStatus === 'authenticated' && userLoadStatus === 'loading'
 
@@ -117,20 +113,16 @@ function App() {
     const socket = io(API_BASE_URL || window.location.origin, { withCredentials: true })
 
     function handleConnect() {
-      setConnectionId(socket.id)
       setConnectionStatus('connected')
-      console.info(`Connected to server with ID: ${socket.id}`)
     }
 
     function handleDisconnect() {
-      setConnectionId('')
       setConnectionStatus('disconnected')
     }
 
-    function handleConnectError(error) {
-      setConnectionId('')
+    function handleConnectError() {
       setConnectionStatus('disconnected')
-      console.error('Unable to connect to the Hand Vein realtime server.', error)
+      console.error('Unable to connect to the Hand Vein realtime server.')
     }
 
     socket.on('connect', handleConnect)
@@ -245,7 +237,6 @@ function App() {
           : <Login
             onLogin={onLogin}
             authError={authError}
-            connectionId={connectionId}
             connectionStatus={connectionStatus}
           />}
       />
@@ -263,7 +254,6 @@ function App() {
               usersError={usersError}
               isLoadingUsers={isLoadingUsers}
               currentAccount={currentAccount}
-              connectionId={connectionId}
               connectionStatus={connectionStatus}
               onLogout={onLogout}
               onUserCreate={onUserCreate}

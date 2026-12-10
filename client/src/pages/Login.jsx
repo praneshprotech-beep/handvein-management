@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BiometricArtwork from '../components/BiometricArtwork'
 import { Button } from '../components/ui/Button'
 
-export default function Login({ onLogin, authError, connectionId, connectionStatus }) {
+export default function Login({ onLogin, authError, connectionStatus }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -40,8 +40,8 @@ export default function Login({ onLogin, authError, connectionId, connectionStat
         <p>Sign in to manage your biometric workspace.</p>
         <div className={`auth-server-status ${connectionStatus}`} aria-live="polite">
           <span className="connection-dot" />
-          <span>{connectionStatus === 'connected' && connectionId
-            ? `Connected to server with ID: ${connectionId}`
+          <span>{connectionStatus === 'connected'
+            ? 'Realtime server connected'
             : connectionStatus === 'connecting' ? 'Connecting to the realtime server…' : 'Realtime server is disconnected'}</span>
         </div>
         <form className="auth-form" onSubmit={submit}>

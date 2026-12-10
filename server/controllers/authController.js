@@ -19,7 +19,6 @@ function getCookieOptions() {
 
 function publicAccount(account) {
   return {
-    id: account.id,
     name: account.name,
     email: account.email,
     department: account.department,

@@ -2,7 +2,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import BiometricArtwork from '../components/BiometricArtwork'
 
 export default function Verification() {
-  const { users, currentAccount, connectionId, connectionStatus } = useOutletContext()
+  const { users, currentAccount, connectionStatus } = useOutletContext()
 
   return (
     <main className="dashboard-main">
@@ -22,7 +22,7 @@ export default function Verification() {
                 <span className="status-pill pending">Unavailable</span>
               </div>
               <div className="scanner-status-line">
-                <span><strong>Realtime server</strong><small>{connectionStatus === 'connected' ? `Connected · ${connectionId}` : 'Connection not established'}</small></span>
+                <span><strong>Realtime server</strong><small>{connectionStatus === 'connected' ? 'Connection established' : 'Connection not established'}</small></span>
                 <span className={`status-pill ${connectionStatus === 'connected' ? 'success' : 'pending'}`}>{connectionStatus === 'connected' ? 'Online' : 'Offline'}</span>
               </div>
               <Link className="button button-primary" to={currentAccount?.role === 'admin' ? '/users' : '/'}>{currentAccount?.role === 'admin' ? `View ${users.length} registered profiles` : 'Return to dashboard'}</Link>

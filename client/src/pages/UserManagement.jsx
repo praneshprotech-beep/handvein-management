@@ -14,7 +14,7 @@ export default function UserManagement() {
   const pageSize = 8
   const filteredUsers = useMemo(() => users
     .filter((user) => (
-      `${user.fullName} ${user.registrationId} ${user.email} ${user.phoneNumber}`
+      `${user.fullName} ${user.email} ${user.phoneNumber}`
         .toLowerCase()
         .includes(query)
     ))
@@ -32,7 +32,7 @@ export default function UserManagement() {
 
   async function deleteUser(registrationId) {
     const user = users.find((entry) => entry.registrationId === registrationId)
-    if (!user || !window.confirm(`Permanently delete ${user.fullName} (${user.registrationId})?`)) return
+    if (!user || !window.confirm(`Permanently delete ${user.fullName}?`)) return
     try {
       await onUserDelete(registrationId)
       if (selectedId === registrationId) setSelectedId('')
@@ -69,12 +69,11 @@ export default function UserManagement() {
           </div>
           <div className="table-scroll">
             <table className="users-table management-table">
-              <thead><tr><th>Name</th><th>User ID</th><th>Registered</th><th>Phone</th><th>Hand</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Name</th><th>Registered</th><th>Phone</th><th>Hand</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
                 {pageUsers.length ? pageUsers.map((user) => (
                   <tr key={user.registrationId} className={selectedId === user.registrationId ? 'is-selected' : undefined}>
                     <td><div className="table-user"><span className="user-avatar blue">{user.fullName.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}</span><span><strong>{user.fullName}</strong><small>{user.email}</small></span></div></td>
-                    <td className="user-id">{user.registrationId}</td>
                     <td className="registered-date">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}</td>
                     <td>{user.phoneNumber}</td>
                     <td>{user.handSelection}</td>
@@ -88,7 +87,7 @@ export default function UserManagement() {
                     </td>
                   </tr>
                 )) : (
-                  <tr><td className="empty-row" colSpan="7">{users.length ? 'No registered users match these filters.' : 'No users have been registered yet.'}</td></tr>
+                  <tr><td className="empty-row" colSpan="6">{users.length ? 'No registered users match these filters.' : 'No users have been registered yet.'}</td></tr>
                 )}
               </tbody>
             </table>
@@ -119,7 +118,6 @@ export default function UserManagement() {
             </div>
             <dl className="user-details-grid">
               <div><dt>Full name</dt><dd>{selectedUser.fullName}</dd></div>
-              <div><dt>Registration ID</dt><dd>{selectedUser.registrationId}</dd></div>
               <div><dt>Email</dt><dd>{selectedUser.email}</dd></div>
               <div><dt>Phone</dt><dd>{selectedUser.phoneNumber}</dd></div>
               <div><dt>Age / Gender</dt><dd>{selectedUser.age} / {selectedUser.gender}</dd></div>

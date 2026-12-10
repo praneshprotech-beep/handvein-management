@@ -6,7 +6,6 @@ export default function Navbar({
   onOpenMenu,
   onLogout,
   currentAccount,
-  connectionId,
   connectionStatus,
 }) {
   const [logoutError, setLogoutError] = useState('')
@@ -50,7 +49,7 @@ export default function Navbar({
             <span className="connection-dot" />
             <span className="connection-copy">
               <strong>{connectionStatus === 'connected' ? 'Connected to server' : connectionStatus === 'connecting' ? 'Connecting to server' : 'Server disconnected'}</strong>
-              <code>{connectionId ? `ID: ${connectionId}` : 'Waiting for connection ID'}</code>
+              <code>{connectionStatus === 'connected' ? 'Realtime connection active' : 'Connection status'}</code>
             </span>
           </div>
           <span className="topbar-divider" />

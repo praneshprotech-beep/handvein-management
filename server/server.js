@@ -27,11 +27,8 @@ async function startServer() {
   })
 
   io.on('connection', (socket) => {
-    console.log(`Connected to server with ID: ${socket.id}`)
-    socket.emit('connection:id', socket.id)
-
     socket.on('disconnect', (reason) => {
-      console.log(`Disconnected from server with ID: ${socket.id} (${reason})`)
+      console.log(`Realtime client disconnected (${reason})`)
     })
   })
 

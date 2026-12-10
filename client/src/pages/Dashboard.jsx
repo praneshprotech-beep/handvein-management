@@ -20,7 +20,6 @@ export default function Dashboard() {
     isLoadingUsers,
     usersError,
     currentAccount,
-    connectionId,
     connectionStatus,
   } = useOutletContext()
 
@@ -76,8 +75,8 @@ export default function Dashboard() {
             </div>
             <div className="hero-connection" aria-live="polite">
               <span className={`connection-dot ${connectionStatus === 'connected' ? '' : 'is-offline'}`} />
-              <strong>{connectionStatus === 'connected' ? 'Connected to server with ID:' : 'Realtime server connection:'}</strong>
-              <code>{connectionId || (connectionStatus === 'connecting' ? 'Connecting…' : 'Not connected')}</code>
+              <strong>Realtime server connection:</strong>
+              <span>{connectionStatus === 'connected' ? 'Connected' : connectionStatus === 'connecting' ? 'Connecting…' : 'Not connected'}</span>
             </div>
           </div>
           <BiometricArtwork />
@@ -98,7 +97,7 @@ export default function Dashboard() {
               <div><span>Registered this month</span><strong>{isLoadingUsers || usersError ? '—' : thisMonth}</strong><small>Based on saved profile dates</small></div>
             </article>
             <article className="overview-rail-item">
-              <div><span>Realtime connection</span><strong>{connectionStatus === 'connected' ? 'Online' : connectionStatus === 'connecting' ? 'Connecting' : 'Offline'}</strong><small className="mono-line">{connectionId ? `Connection ID: ${connectionId}` : 'Waiting for an ID'}</small></div>
+              <div><span>Realtime connection</span><strong>{connectionStatus === 'connected' ? 'Online' : connectionStatus === 'connecting' ? 'Connecting' : 'Offline'}</strong></div>
             </article>
           </div>
         </section>
@@ -118,19 +117,18 @@ export default function Dashboard() {
             </div>
             <div className="table-scroll">
               <table className="users-table dashboard-user-table">
-                <thead><tr><th>Name</th><th>User ID</th><th>Registered</th><th>Hand</th><th>Status</th></tr></thead>
+                <thead><tr><th>Name</th><th>Registered</th><th>Hand</th><th>Status</th></tr></thead>
                 <tbody>
                   {recentUsers.map((user, index) => (
                     <tr key={user.registrationId}>
                       <td><div className="table-user"><span className={`user-avatar ${['blue', 'violet', 'green', 'coral'][index % 4]}`}>{initials(user.fullName)}</span><span><strong>{user.fullName}</strong><small>{user.email}</small></span></div></td>
-                      <td className="user-id">{user.registrationId}</td>
                       <td className="registered-date">{formatDate(user.createdAt)}</td>
                       <td>{user.handSelection || '—'}</td>
                       <td><span className="status-pill registered"><span />Registered</span></td>
                     </tr>
                   ))}
                   {!recentUsers.length && (
-                    <tr><td className="empty-row" colSpan="5">{isLoadingUsers ? 'Loading profiles…' : usersError ? 'User profiles are unavailable until the API reconnects.' : 'No user profiles are stored yet.'}</td></tr>
+                    <tr><td className="empty-row" colSpan="4">{isLoadingUsers ? 'Loading profiles…' : usersError ? 'User profiles are unavailable until the API reconnects.' : 'No user profiles are stored yet.'}</td></tr>
                   )}
                 </tbody>
               </table>
@@ -174,8 +172,7 @@ export default function Dashboard() {
           <section className="card workspace-card">
             <div className="panel-heading"><div><h2>Workspace status</h2><p>Live application connectivity</p></div></div>
             <div className="workspace-status-row"><div><strong>Realtime server</strong><small>{connectionStatus === 'connected' ? 'Socket connection established' : 'Waiting for socket connection'}</small></div><span className={`status-pill ${connectionStatus === 'connected' ? 'success' : 'pending'}`}>{connectionStatus === 'connected' ? 'Online' : 'Offline'}</span></div>
-            <div className="workspace-id"><span>Connection ID</span><code>{connectionId || 'Not assigned'}</code></div>
-            <p className="workspace-disclaimer">This temporary Socket.IO ID identifies this browser connection only; it is not a scanner or biometric user ID.</p>
+            <p className="workspace-disclaimer">Connection identifiers are kept private.</p>
           </section>
         </div>
       </div>

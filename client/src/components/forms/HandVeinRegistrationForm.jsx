@@ -39,17 +39,6 @@ export default function HandVeinRegistrationForm({
     setSuccessMessage('')
     setFormMessage('')
 
-    const duplicateId = values.registrationId
-      ? users.some(
-        (user) => user.registrationId !== initialValues?.registrationId
-          && user.registrationId.toLowerCase() === values.registrationId.toLowerCase(),
-      )
-      : false
-    if (duplicateId) {
-      setError('registrationId', { type: 'manual', message: 'This registration ID is already in use.' })
-      return
-    }
-
     const duplicateEmail = users.some(
       (user) => user.registrationId !== initialValues?.registrationId
         && user.email.toLowerCase() === values.email.toLowerCase(),
@@ -60,12 +49,9 @@ export default function HandVeinRegistrationForm({
     }
 
     try {
-      const savedUser = await onRegister(values)
+      await onRegister(values)
       if (!isEditing) reset()
-      const registrationId = savedUser?.registrationId
-      setSuccessMessage(
-        `${values.fullName} was ${isEditing ? 'updated' : 'registered'} successfully.${registrationId ? ` User ID: ${registrationId}` : ''}`,
-      )
+      setSuccessMessage(`${values.fullName} was ${isEditing ? 'updated' : 'registered'} successfully.`)
     } catch (error) {
       setFormMessage(error.message || 'Registration could not be saved. Please try again.')
     }
@@ -74,18 +60,13 @@ export default function HandVeinRegistrationForm({
   return (
     <form className="registration-form" noValidate onSubmit={handleSubmit(submitRegistration)}>
       <div className="form-section-heading">
-        <div><h2>{isEditing ? 'Edit user' : 'User details'}</h2><p>{isEditing ? 'Update the user information below.' : 'Fill in the information below. Your unique user ID is assigned when saved.'}</p></div>
+        <div><h2>{isEditing ? 'Edit user' : 'User details'}</h2><p>{isEditing ? 'Update the user information below.' : 'Fill in the information below.'}</p></div>
       </div>
 
       <div className="form-fields-grid">
         <FormField id="fullName" label="Full Name" error={errors.fullName}>
           <input id="fullName" autoComplete="name" placeholder="e.g. Alex Morgan" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'fullName-error' : undefined} {...register('fullName')} />
         </FormField>
-        {isEditing && (
-          <FormField id="registrationId" label="Registration ID" error={errors.registrationId}>
-            <input id="registrationId" readOnly aria-invalid={Boolean(errors.registrationId)} aria-describedby={errors.registrationId ? 'registrationId-error' : undefined} {...register('registrationId')} />
-          </FormField>
-        )}
         <FormField id="email" label="Email address" error={errors.email}>
           <input id="email" type="email" autoComplete="email" placeholder="name@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} {...register('email')} />
         </FormField>

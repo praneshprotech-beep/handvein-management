@@ -33,7 +33,7 @@ npm run client
 
 Open http://localhost:5173. The API runs at http://localhost:5000.
 
-During local development, the frontend connects directly to the API configured by `VITE_API_URL`. `CLIENT_URLS` controls which frontend origins can use the API and accepts a comma-separated list. The UI displays the current Socket.IO connection ID; it is temporary per browser connection and is not a permanent scanner or user ID.
+During local development, the frontend connects directly to the API configured by `VITE_API_URL`. `CLIENT_URLS` controls which frontend origins can use the API and accepts a comma-separated list. The UI shows connection status without displaying Socket.IO connection IDs or database identifiers.
 
 ## Deploy to Vercel and Render
 
@@ -45,7 +45,7 @@ During local development, the frontend connects directly to the API configured b
 
 ## API
 
-Most API endpoints use JSON request and response bodies; task attachment uploads use `multipart/form-data`. User records are stored in MongoDB and retain the hand-vein registration fields used by the dashboard. Registration IDs are assigned by the API when a user profile is created. The registration and User Management pages use Axios for create, read, update, and delete operations; user input is validated and normalized by both the form and MongoDB schema. To connect Atlas, set `MONGODB_URI` in `server/.env` to your cluster connection string. Keep this file private and never commit database credentials.
+Most API endpoints use JSON request and response bodies; task attachment uploads use `multipart/form-data`. User records are stored in MongoDB and retain the hand-vein registration fields used by the dashboard. The API assigns internal record references when profiles are created; these references are not displayed in the UI. The registration and User Management pages use Axios for create, read, update, and delete operations; user input is validated and normalized by both the form and MongoDB schema. To connect Atlas, set `MONGODB_URI` in `server/.env` to your cluster connection string. Keep this file private and never commit database credentials.
 
 The current backend stores profile details but does not connect to a hand-vein scanner, process biometric images, calculate verification matches, or persist verification attempts. The Verification, History, and Analytics screens clearly indicate when those metrics are unavailable rather than showing simulated biometric results.
 
