@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.log
+npm-debug.log*
+server/data/users.json
