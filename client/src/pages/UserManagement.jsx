@@ -4,7 +4,15 @@ import { Button } from '../components/ui/Button'
 import HandVeinRegistrationForm from '../components/forms/HandVeinRegistrationForm'
 
 export default function UserManagement() {
-  const { users, onUserDelete, onUserUpdate, searchQuery, setSearchQuery } = useOutletContext()
+  const {
+    users,
+    usersError,
+    isLoadingUsers,
+    onUserDelete,
+    onUserUpdate,
+    searchQuery,
+    setSearchQuery,
+  } = useOutletContext()
   const [selectedId, setSelectedId] = useState('')
   const [editingId, setEditingId] = useState('')
   const [handFilter, setHandFilter] = useState('all')
@@ -50,7 +58,7 @@ export default function UserManagement() {
         </div>
         <section className="card management-card identity-archive">
           <div className="management-toolbar">
-            <div><h2>Registered identities <span className="count-badge">{users.length}</span></h2><p>Actual user profiles returned by the Hand Vein API.</p></div>
+            <div><h2>Registered identities <span className="count-badge">{isLoadingUsers || usersError ? '—' : users.length}</span></h2><p>Actual user profiles returned by the Hand Vein API.</p></div>
             <label className="management-search">
               <input aria-label="Search registered users" placeholder="Search registered users..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
             </label>
@@ -58,7 +66,7 @@ export default function UserManagement() {
           <div className="records-toolbar">
             <label>Hand enrolled
               <select value={handFilter} onChange={(event) => { setHandFilter(event.target.value); setCurrentPage(1) }}>
-                <option value="all">All hands</option><option value="Left">Left hand</option><option value="Right">Right hand</option>
+                <option value="all">All hands</option><option value="Left">Left hand</option><option value="Right">Right hand</option><option value="Both">Both hands</option>
               </select>
             </label>
             <label>Sort by
@@ -87,12 +95,12 @@ export default function UserManagement() {
                     </td>
                   </tr>
                 )) : (
-                  <tr><td className="empty-row" colSpan="6">{users.length ? 'No registered users match these filters.' : 'No users have been registered yet.'}</td></tr>
+                  <tr><td className="empty-row" colSpan="6">{isLoadingUsers ? 'Loading registered users…' : usersError ? 'User profiles could not be loaded.' : users.length ? 'No registered users match these filters.' : 'No users have been registered yet.'}</td></tr>
                 )}
               </tbody>
             </table>
           </div>
-          {!users.length && (
+          {!users.length && !isLoadingUsers && !usersError && (
             <div className="empty-management">
               <p>Register a user to begin managing hand vein profiles.</p>
               <Link to="/register">Go to user registration</Link>

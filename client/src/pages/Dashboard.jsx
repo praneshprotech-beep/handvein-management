@@ -97,7 +97,7 @@ export default function Dashboard() {
           </article>
           <div className="overview-rail">
             <article className="overview-rail-item">
-              <div><span>Hand selected</span><strong>{isLoadingUsers || usersError ? '—' : `${handCounts.left} left · ${handCounts.right} right`}</strong><small>{handCounts.both} profiles include both hands</small></div>
+              <div><span>Hand selected</span><strong>{isLoadingUsers || usersError ? '—' : `${handCounts.left} left · ${handCounts.right} right`}</strong><small>{isLoadingUsers || usersError ? '— profiles include both hands' : `${handCounts.both} profiles include both hands`}</small></div>
             </article>
             <article className="overview-rail-item">
               <div><span>Registered this month</span><strong>{isLoadingUsers || usersError ? '—' : thisMonth}</strong><small>Based on saved profile dates</small></div>
@@ -174,7 +174,7 @@ export default function Dashboard() {
           <section className="card capability-card">
             <div className="panel-heading"><div><h2>Verification analytics</h2><p>Available system data</p></div></div>
             <div className="capability-note">
-              <div><strong>{verifiedCount} verified · {pendingCount} pending</strong><p>Profile statuses are stored in the database. Biometric matching still requires a connected scanner and verification service.</p></div>
+              <div><strong>{isLoadingUsers || usersError ? '— verified · — pending' : `${verifiedCount} verified · ${pendingCount} pending`}</strong><p>Profile statuses are stored in the database. Biometric matching still requires a connected scanner and verification service.</p></div>
             </div>
             <Link className="text-link capability-link" to="/history">View activity history</Link>
           </section>

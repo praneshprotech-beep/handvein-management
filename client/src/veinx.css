@@ -1555,7 +1555,7 @@ textarea {
   }
 
   .enrollment-aside {
-    min-height: 0;
+    min-height: 250px;
   }
 
   .enrollment-aside .biometric-artwork {
@@ -1610,6 +1610,10 @@ textarea {
 
   .profile-button {
     padding: 0;
+  }
+
+  .enrollment-aside {
+    min-height: 290px;
   }
 
   .welcome-hero .biometric-artwork {
@@ -2158,6 +2162,28 @@ body {
 @media (max-width: 520px) {
   .connection-chip {
     max-width: 200px;
+  }
+
+  .records-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .records-pagination > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .records-pagination > div > button {
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px;
+    font-size: 11px;
+  }
+
+  .records-pagination > div > button:last-child {
+    justify-self: end;
   }
 
   .connection-copy strong,

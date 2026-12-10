@@ -41,6 +41,8 @@ export default function Analytics() {
             <div className="panel-heading"><div><h2>Monthly registrations</h2><p>Saved profile dates over the last six months</p></div></div>
             {usersError ? (
               <div className="analytics-empty"><p>Registration data is unavailable until the API reconnects.</p></div>
+            ) : isLoadingUsers ? (
+              <div className="analytics-empty"><p>Loading registration records…</p></div>
             ) : withDates ? (
               <>
                 <div className="chart-summary"><strong>{monthly.reduce((total, month) => total + month.count, 0)}</strong><small>registrations in this period</small></div>
